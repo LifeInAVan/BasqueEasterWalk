@@ -1,0 +1,11 @@
+import json, sys
+t = open('scripts/template.html').read()
+css = open('data/vendor/leaflet.css').read()
+walks = json.load(open('data/walks.json'))
+land = json.load(open('data/land2.json'))
+hs = json.load(open('data/hillshade.json'))
+inset = json.load(open('data/inset.json'))
+photos = json.load(open("data/photos.json"))
+t = t.replace('/*LEAFLETCSS*/', css).replace('/*WALKS*/', json.dumps(walks, separators=(',', ':'))).replace('/*LAND*/', json.dumps(land, separators=(',', ':'))).replace('/*PHOTOS*/', json.dumps(photos)).replace('/*HS*/', json.dumps(hs)).replace('/*INSET*/', json.dumps(inset, separators=(',', ':')))
+open('site/index.html', 'w').write(t)
+print(len(t))

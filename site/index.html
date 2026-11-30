@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basque Coast Easter Walk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+</style>
+<style>
+/* VOICE everyday invitation to friends: warm, factual, honest about the hard day
+   IDEA a walker's coast strip: one line of stops from France into Spain, dated like stamps in a pilgrim credential
+   PICTURE full-bleed photo from Jaizkibel over the border estuary
+   COLOUR white ground, Biscay blue sea, Basque red for route and events, hill green; night is deep sea
+   TYPE Barlow Condensed 700 for titles and figures + Barlow for text
+   LAYOUT laptop: title over full-bleed panorama, figures row beneath; phone: title, panorama, figures stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1a22);--ink:light-dark(#10232c,#e8f0f2);--mute:light-dark(#4d626b,#9fb3ba);--sea:light-dark(#0b4f6c,#3d9cc4);--seaf:light-dark(#d6e9f1,#0e2c3a);--red:light-dark(#c8102e,#ff5a6e);--green:light-dark(#1f7a4d,#5cc28a);--line:light-dark(#d8e2e6,#21414f);--card:light-dark(#f4f8f9,#0f2530);--land:light-dark(#eef1e6,#1d3330)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,6vw,64px)}h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}h3{font-size:24px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--sea)}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px 18px;overflow-x:auto;padding:12px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:6px 0}
+nav a:first-child{font-family:"Barlow Condensed";font-size:20px;color:var(--red);margin-right:8px}
+.hero{padding:clamp(24px,4vw,48px) max(5vw,16px) 0;background:linear-gradient(var(--seaf),var(--bg))}
+.hero p.lead{font-size:clamp(18px,2vw,21px);margin-top:12px}
+.herophoto{position:relative;height:clamp(240px,36vw,460px);margin:18px calc(-1*max(5vw,16px)) 0}.herophoto img{width:100%;height:100%;object-fit:cover;object-position:50% 85%;display:block}.herophoto figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px max(5vw,16px) 8px;background:linear-gradient(transparent,rgba(0,0,0,.55));font-size:13px;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}.herophoto figcaption a{color:#fff}
+.pano svg{position:absolute;inset:0;width:100%;height:100%}
+.pano text{font:600 14px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:14px;padding-block:20px}
+.figs div{border-top:3px solid var(--sea);padding-top:8px}
+.figs b{display:block;font:700 clamp(28px,3.4vw,40px)/1 "Barlow Condensed";white-space:nowrap}
+.figs span{color:var(--mute);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.panel h3{margin-bottom:8px}
+ul{padding-left:20px;margin:0 0 12px}li{margin:3px 0}
+.mapband{background:var(--seaf)}
+#map{height:clamp(380px,60vh,620px);border-radius:10px;border:1px solid var(--line);background:var(--seaf)}
+.leaflet-container{background:var(--seaf);font:15px Barlow,sans-serif}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{font:600 15px Barlow;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--sea);background:var(--bg);color:var(--sea);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--sea);color:var(--bg)}
+.chips button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:14px;margin-top:10px}
+.key i{display:inline-block;width:26px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.days{display:grid;gap:18px}
+.day{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,240px);gap:20px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.day .pic{position:relative;min-height:200px;background:var(--seaf)}
+.day .pic svg,.day .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.day .pic small{position:absolute;left:6px;bottom:4px;font-size:11px;color:#fff;text-shadow:0 0 3px #000;max-width:95%}
+.day .body{padding:16px 0}
+.day .date{font:700 22px "Barlow Condensed";color:var(--red)}
+.day .side{padding:16px 18px 16px 0;font-size:15px}
+.day .side h4{margin:0 0 4px;font-size:15px;color:var(--mute);font-weight:600}
+.tag{display:inline-block;font-weight:600;font-size:14px;padding:2px 10px;border-radius:12px;background:var(--sea);color:var(--bg);margin-right:6px}
+.tag.walk{background:var(--red)}
+.fig{position:relative;min-height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:14px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.join{background:var(--sea);color:#fff}
+.join a{color:#fff}.join .panel{background:color-mix(in srgb,#fff 10%,transparent);border-color:color-mix(in srgb,#fff 30%,transparent)}
+.tl{font:600 13px Barlow,sans-serif;color:var(--ink);white-space:nowrap;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 3px var(--bg)}.tl.big{font-size:15px;font-weight:700}.tl.feat{font-style:italic;font-weight:400;color:var(--mute)}.tl.ctry{font:700 15px 'Barlow Condensed';letter-spacing:.2em;color:var(--mute)}.z-lo .tl.small,.z-lo .tl.feat{display:none}.z-vlo .tl:not(.big):not(.ctry){display:none}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:8px}.tgrid .ph img{aspect-ratio:3/2}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gal figure{flex:0 0 min(78vw,420px);margin:0;scroll-snap-align:start}
+.gal img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;display:block;background:var(--card)}
+.gal figcaption{font-size:15px;margin-top:6px}.gal figcaption small{display:block;color:var(--mute);font-size:13px}
+.ph{margin:0 0 16px}.ph img{width:100%;border-radius:8px;display:block;aspect-ratio:16/9;object-fit:cover}.ph figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.day{grid-template-columns:minmax(0,1fr)}.day .body{padding:0 18px}.day .side{padding:0 18px 18px}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;display:flex;gap:12px;justify-content:space-between}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600}.pano text.lab{display:none}}
+.kit{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:16px}.kit .panel{background:var(--bg)}.kit ul{list-style:none;padding:0;margin:0}.kit li{margin:0}.kit label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}.kit input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--sea)}.kit input:checked+span{color:var(--mute);text-decoration:line-through}.kit .n{float:right;color:var(--mute);font:600 14px Barlow}
+.car{min-height:280px}.car .track{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.car .track::-webkit-scrollbar{display:none}.car figure{flex:0 0 100%;margin:0;position:relative;scroll-snap-align:start}.car img{cursor:pointer}.car figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 8px;font-size:13.5px;line-height:1.3;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65))}.day .car figcaption small{position:static;max-width:none;text-shadow:none;display:block;font-size:11px;opacity:.85;margin-top:2px}.car button{position:absolute;top:calc(50% - 22px);width:44px;height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.45);color:#fff;font:600 26px/1 Barlow;cursor:pointer}.car button:focus-visible{outline:3px solid var(--red)}.car .cprev{left:8px}.car .cnext{right:8px}.car .cnt{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.5);color:#fff;font:600 13px Barlow;padding:2px 8px;border-radius:10px}
+.closed{width:22px;height:22px;border-radius:11px;background:var(--bg);border:2px solid var(--red);color:var(--red);font:700 13px/18px Barlow;text-align:center}.leaflet-tooltip.closedtip{background:var(--red);color:#fff;border:0;font:600 13px Barlow;padding:2px 8px}.leaflet-tooltip.closedtip::before{border-top-color:var(--red)}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a href="#top">Biarritz → Bilbao</a><a href="#camino">The Camino</a><a href="#map-sec">Map</a><a href="#days">Day by day</a><a href="#walks">The walks</a><a href="#easter">Easter</a><a href="#practical">Practical</a><a href="#kit">Kit</a><a href="#join">Join us</a></div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<h1>Biarritz to Bilbao, Easter 2027</h1>
+<p class="lead">Two days walking the Basque coast from France into Spain, Holy Week processions in Hondarribia and Bilbao, and pintxos every evening. Thursday 25 to Tuesday 30 March 2027.</p>
+<figure class="herophoto"><img src="img/hero.jpg" alt="View from Mount Jaizkibel over Hondarribia, the Bidasoa estuary and the French coast"><figcaption>From Jaizkibel on Saturday morning, back over Hondarribia and the river border to Hendaye and France. Photo: <a href="https://commons.wikimedia.org/wiki/File:Hendaia_jaizkibeldik.jpg">mikelo</a>, CC BY-SA 2.0</figcaption></figure>
+<div class="figs">
+<div><b>5 nights</b><span>4 towns, 2 countries</span></div>
+<div><b>27 mi</b><span>(43 km) walked over 2 days</span></div>
+<div><b>1,270 m</b><span>total climb, mostly on Saturday</span></div>
+<div><b>2</b><span>Holy Week processions</span></div>
+<div><b>£700–1,160</b><span>per person sharing a double</span></div>
+</div>
+</div></header>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>Why walk the pilgrim route at Easter</h2>
+<p>The Way of St James is a Christian pilgrimage, and Holy Week is the most important week of the Christian year. Walking the route in Holy Week puts the two together: we walk the coast as pilgrims do, on the days the towns take their carved figures out of the churches and carry them through the streets.</p>
+<p><b>Good Friday, Hondarribia.</b> We walk the French coast in the morning and cross the river by boat in time for the 17:00 service in the parish church, where the figure of Christ is taken down from the cross. Then the Procession of Silence carries seven pasos, wooden sculptures from the 14th to 17th centuries, slowly through the walled old town. As the name says, it moves in silence.</p>
+<p><b>Easter Sunday, Bilbao.</b> At 13:00 all nine brotherhoods leave the cathedral of Santiago, the saint the pilgrim route leads to, for the Procession of Light and Resurrection. Bilbao has held Holy Week processions since 1554; in 2026 more than 4,300 people in robes carried or walked with 36 pasos.</p>
+<p>So we see the week in the order it is meant to be seen: mourning on Friday, the walk on Saturday, celebration on Sunday. You do not need to be religious. These are public street events, and for anyone interested in theatre they are staging on a large scale.</p>
+<p>Around that: the coast path from France into Spain, crossed by a seven-minute boat; San Sebastián and Bilbao, two of the best places in Europe to eat; and cider-house season. Five nights, cabin bags, direct flights. Come with us if it suits you.</p>
+</div>
+<div class="panel">
+<h3>How hard is it? Less than it looks</h3>
+<ul>
+<li><b>Two walking days, the rest is towns.</b> Both days are on waymarked paths and tracks. No scrambling, no map-reading beyond following the marks and a phone map.</li>
+<li><b>Friday is gentle:</b> 11.7 mi (18.8 km) of coast path, mostly level, with cafés every hour or two. Bus or train back from Bidart, Guéthary or Saint-Jean-de-Luz if anyone has had enough.</li>
+<li><b>Saturday is the one long day:</b> 15.3 mi (24.6 km) with 883 m of climbing. Taken slowly with stops it is 9–10 hours. Regular walkers manage it; poles help on the descents.</li>
+<li><b>Every part of Saturday can be cut:</b> take the lower forest track instead of the ridge (less climb); stop at Pasai Donibane (11 mi) and take the bus; or skip the ridge, bus to Pasaia and walk only the cliff path over Ulia (4 mi, 2 h). Or take the bus straight to San Sebastián and meet us for dinner.</li>
+<li><b>Light packs:</b> 5–6 kg plus water. Hotels every night, so no tents, stoves or sleeping bags.</li>
+<li><b>Weather:</b> late March is mild, about 14–15 °C by day. If it is wet or windy on Saturday we take the lower route; the decision point is at Guadalupe, an hour in.</li>
+<li><b>To prepare:</b> two or three 10–12 mile walks with a loaded pack in January and February, in the shoes you will wear.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="camino" style="background:var(--card)"><div class="wrap two">
+<div>
+<h2>On the Way of St James</h2>
+<p>Our route is a short stretch of the Way of St James, the pilgrimage to the apostle's tomb in Santiago de Compostela. On the French side we follow the Voie de la Côte, which runs 41 km from Bayonne cathedral down the coast to Hendaye. Pilgrims then cross the Bidasoa by the same little boat we take.</p>
+<p>In Spain, the walk over Jaizkibel to Pasaia and San Sebastián is the first stage of the Camino del Norte: about 820 km and five weeks from Irun to Santiago, by way of Bilbao, Santander and Gijón. It joins the main Camino Francés at Arzúa, two days short of Santiago. UNESCO added it to the World Heritage List in 2015.</p>
+<p><b>One of the finest stretches of the whole route.</b> Walkers who have done the full Camino del Norte rate the first day from Irun among its most beautiful: the open ridge of Jaizkibel with France behind, the harbour crossing at Pasai Donibane, and the cliff path past the Faro de la Plata lighthouse, which the Spanish Gronze guide calls spectacular, ending above San Sebastián's beaches. That first day is our Saturday.</p>
+<p>Look for scallop shells and yellow arrows on walls and posts. Bilbao's cathedral, where the Easter Sunday procession starts, is dedicated to Santiago himself.</p>
+<div class="two" style="margin-top:14px"><figure class="ph" id="ph-pilgrim"></figure><figure class="ph" id="ph-fog"></figure></div>
+</div>
+<div>
+<div class="fig" style="min-height:210px"><svg id="inset" role="img" aria-label="Map of the Camino del Norte from Irun to Santiago, with our stretch marked"></svg></div>
+<p style="color:var(--mute);font-size:14px;margin-top:6px">Yellow: Camino del Norte, Irun to Santiago. Red: the part we walk or travel.</p>
+<div class="panel" style="margin-top:12px"><h3>Collect the stamps</h3>
+<p>Pilgrims carry a credencial, a folded card stamped at churches, hostels and bars along the way. We can carry one each and collect stamps in Saint-Jean-de-Luz, Hondarribia, Pasai Donibane, San Sebastián and Bilbao cathedral. The Confraternity of Saint James in London issues them; the pilgrim hostel in Irun does too.</p>
+<p style="margin:0">Four days does not earn the Compostela certificate: that needs the last 100 km into Santiago on foot.</p></div>
+</div>
+</div></section>
+
+<section class="band mapband" id="map-sec"><div class="wrap">
+<h2>The route</h2>
+<p>Red lines are walked. Dashed lines are trains, boats and the coach. Circles are where we sleep, sized by nights. Diamonds are the Easter events, green squares the theatres. The yellow dotted line is the pilgrim route. The red ✕ marks the closed cliff path between Saint-Jean-de-Luz and Hendaye. Zoom in for the relief of Jaizkibel and the Pyrenees foothills.</p>
+<div class="chips" id="chips"></div>
+<div id="map" role="region" aria-label="Map of the route"></div>
+<div class="key"><span><i style="border-color:var(--red)"></i>walk</span><span><i style="border-color:var(--sea);border-top-style:dashed"></i>train or bus</span><span><i style="border-color:var(--green);border-top-style:dashed"></i>boat</span><span><i style="border-color:var(--mute);border-top-style:dashed"></i>coach</span><span><b style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--green);vertical-align:middle;margin-right:6px"></b>theatre</span><span><i style="border-color:#e0a800;border-top-style:dotted"></i>Way of St James</span></div>
+</div></section>
+
+<section class="band" id="days"><div class="wrap">
+<h2>Day by day</h2>
+<div class="days" id="daylist"></div>
+<p style="margin-top:14px;color:var(--mute);font-size:14px">Times are from the 2025–26 programmes and timetables; 2027 versions are published in February–March.</p>
+</div></section>
+
+<section class="band" id="photos" style="padding-top:0"><div class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><h2>Along the way</h2><div class="chips" style="margin:0 0 12px"><button type="button" id="g-prev" aria-label="Previous photos">‹ Previous</button><button type="button" id="g-next" aria-label="Next photos">Next ›</button></div></div>
+<div class="gal" id="gal" tabindex="0" aria-label="Photos of places on the route"></div>
+</div></section>
+
+<section class="band" id="walks" style="background:var(--card)"><div class="wrap">
+<h2>The two walking days</h2>
+<p>Height profiles from the routed paths. Saturday's gap is the harbour boat at Pasaia. Saturday is the first stage of the Camino del Norte.</p>
+<div class="two">
+<div><h3>Fri 26: Biarritz → Saint-Jean-de-Luz</h3><p style="color:var(--mute)">11.7 mi (18.8 km), about 390 m of climb, 6–7 h with stops</p><div class="fig"><svg id="pf1"></svg></div></div>
+<div><h3>Sat 27: Hondarribia → San Sebastián</h3><p style="color:var(--mute)">15.3 mi (24.6 km), 883 m of climb, 9–10 h door to door</p><div class="fig"><svg id="pf2"></svg></div></div>
+</div>
+<div class="two" style="margin-top:20px">
+<div class="panel"><h3>Friday notes</h3><ul>
+<li>Waymarked GR8 (white and red). Start 08:00–08:30; the Ilbarritz stretch is on the beach, easiest at low tide.</li>
+<li>Bidart–Guéthary is diverted at Chapelle Saint-Joseph (signed, no end date given).</li>
+<li>Cafés in Bidart, Guéthary and Saint-Jean-de-Luz. Running late at Guéthary by 12:30? Take the train from there.</li>
+<li>Do not walk on to Hendaye: the cliff path from Socoa has been closed since April 2025. Train 12 min, then the boat.</li>
+</ul></div>
+<div class="panel"><h3>Saturday notes</h3><ul>
+<li>Start by 08:00. Fill water at Guadalupe; carry 1.5–2 L each.</li>
+<li>Rule at Guadalupe (1h10 in): cloud, rain or strong wind means the lower forest track, or a taxi or bus to Pasaia and walk only Ulia (about 4 mi, 2 h).</li>
+<li>Steep descents: poles help. Buy cheap ones in France; they are banned from cabin bags at Edinburgh.</li>
+<li>Pasaia motorboat: €1.85 cash on board, every few minutes, 06:30–24:00 on Saturdays.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="easter"><div class="wrap">
+<h2>Easter on the way</h2>
+<div class="two" style="margin-bottom:16px"><figure class="ph" id="ph-procession"></figure><figure class="ph" id="ph-cathedral2"></figure></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Day</th><th>Where</th><th>What</th><th>Notes</th></tr></thead><tbody id="evrows"></tbody></table></div>
+</div></section>
+
+<section class="band" id="practical"><div class="wrap">
+<h2>Practical</h2>
+<div class="two">
+<div>
+<h3 style="margin-bottom:8px">Rough cost per person</h3>
+<p style="color:var(--mute)">Sharing a double. The same at 2, 4 or 6 people: trains and buses beat taxis on every leg, even for six.</p>
+<div class="scroll"><table><thead><tr><th>Item</th><th class="n">£ per person</th></tr></thead><tbody id="costrows"></tbody></table></div>
+<p style="font-size:14px;color:var(--mute);margin-top:8px">Flights are the biggest unknown: 2026 "from" fares were £33–45 each way and Easter will cost more. Not included: insurance, getting to Edinburgh airport.</p>
+</div>
+<div>
+<h3 style="margin-bottom:8px">Accommodation</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Night</th><th>Hotel</th><th>Why</th></tr></thead><tbody id="sleeprows"></tbody></table></div>
+</div>
+</div>
+<div class="two" style="margin-top:24px">
+<div class="panel"><h3>Getting there and back</h3><ul>
+<li><b>Out, Thu 25:</b> easyJet Edinburgh → Bordeaux (flies twice a week; check the Thursday on easyjet.com). Shuttle to Bordeaux Saint-Jean (€9, 30 min), train to Biarritz (about 2 h, €20–40 booked early). Ryanair Edinburgh → Biarritz may run on Thursdays from late March: check first.</li>
+<li><b>Home, Tue 30:</b> easyJet Bilbao → Edinburgh, the first day of the new route (Tue and Sat). Vueling flies Wed and Sat if it changes. Bus to the airport €5.</li>
+<li>Cabin bags only. The free easyJet under-seat bag (45×36×20 cm) takes a soft 25 L pack; a framed 30–40 L pack needs the large cabin bag.</li>
+</ul></div>
+<div class="panel"><h3>Airport rules for the kit</h3><ul>
+<li><b>Walking poles:</b> not allowed in cabin bags at Edinburgh. Buy a cheap pair in France (about €15–30) and leave them behind.</li>
+<li><b>Liquids:</b> Edinburgh allows up to 2 L; Bilbao still applies the 100 ml rule, so keep sun cream in 100 ml tubes.</li>
+<li><b>Knives and multi-tools:</b> leave at home. Power banks go in the cabin bag.</li>
+<li>Full kit list below.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="kit" style="background:var(--card)"><div class="wrap">
+<h2>Kit list</h2>
+<p>Everything fits a 25–35 L pack at 5–6 kg, plus water. Wear the bulky things on the plane. Tick items off as you pack; the ticks stay on your own device.</p>
+<div class="kit" id="kitlist"></div>
+<p style="font-size:14px;color:var(--mute);margin-top:12px">From Camino del Norte walkers' advice, GOV.UK, Edinburgh Airport and AENA rules, and Decathlon prices (2025–26). Starting from nothing, Decathlon kit costs about £200–300; with walking shoes, a waterproof and a pack already, about £20–60 extra.</p>
+</div></section>
+
+<section class="band join" id="join"><div class="wrap two">
+<div>
+<h2>Join us</h2>
+<p>Come for the whole trip: meet us on the Thursday flight from Edinburgh, or in Biarritz that evening.</p>
+<p><b>Tell Peter or Dianne by Friday 15 January 2027.</b> Then book your own flights and train. We are holding refundable rooms at Hondarribia and San Sebastián, the two nights that fill first; Biarritz and Bilbao have bigger hotels with rooms to spare.</p>
+</div>
+<div class="panel"><h3 style="margin-bottom:8px">Booking timeline</h3><div class="scroll"><table><tbody id="planrows"></tbody></table></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>Planned November 2026; everything is provisional until booked. Prices are 2026 guides. Sources include <a href="https://www.tourisme64.com/en/itinerary/bidart/ITIAQU064FS0000W-le-sentier-du-littoral-de-bidart-a-saint-jean-de-luz/">Tourisme 64</a>, <a href="https://www.ffrandonnee.fr/s-informer/actualites/sur-la-cote-basque-le-sentier-du-littoral-est-ferme-entre-socoa-et-hendaye">FFRandonnée</a>, <a href="https://www.gronze.com/etapa/irun/san-sebastian-donostia/al-loro">Gronze</a>, <a href="https://elizagipuzkoa.org/wp-content/uploads/2025/04/Folleto-Semana-Santa-2025.pdf">Hondarribia parish</a>, <a href="https://blog.euskaltel.com/semana-santa-bilbao/">Bilbao Holy Week programme</a>, <a href="https://guggenheim-bilbao.eus/en/hours-and-admission">Guggenheim Bilbao</a>, <a href="https://www.teatroarriaga.eus/el-teatro/visitas-guiadas/?lang=en">Teatro Arriaga</a> and <a href="https://www.easyjet.com/en/news/airline/story/easyjet-announces-18-new-routes-for-summer-2027-including-a-brand-new-destination-from-the-uk">easyJet</a>.</p>
+<p>Coastline © OpenStreetMap contributors and Natural Earth; relief from EU-DEM via OpenTopoData. Paths routed with OpenStreetMap data (© OpenStreetMap contributors), heights from EU-DEM. Illustrations drawn for this page.</p>
+<p id="credits"></p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+{
+const W={"fri":{"stops":[{"name":"Biarritz (H\u00f4tel Alcyon)","lat":43.4823,"lon":-1.5598,"km":0.0},{"name":"C\u00f4te des Basques","lat":43.4765,"lon":-1.5675,"km":1.62},{"name":"Milady","lat":43.4655,"lon":-1.5735,"km":3.35},{"name":"Bidart, Erretegia","lat":43.4485,"lon":-1.585,"km":6.47},{"name":"Bidart","lat":43.4385,"lon":-1.5945,"km":8.64},{"name":"Gu\u00e9thary port","lat":43.4258,"lon":-1.6107,"km":11.26},{"name":"Cenitz","lat":43.4145,"lon":-1.629,"km":13.56},{"name":"Lafitenia","lat":43.408,"lon":-1.6385,"km":15.01},{"name":"Pointe Sainte-Barbe","lat":43.394,"lon":-1.656,"km":17.67},{"name":"Saint-Jean-de-Luz station","lat":43.3865,"lon":-1.661,"km":18.8}],"km":18.8,"climb_m":416,"top_m":77,"line":[[43.48228,-1.55972],[43.48296,-1.55941],[43.4831,-1.5597],[43.48311,-1.55976],[43.48314,-1.55987],[43.48324,-1.56032],[43.48331,-1.56062],[43.48332,-1.56104],[43.48337,-1.561],[43.48334,-1.56128],[43.48324,-1.56129],[43.483,-1.56125],[43.48286,-1.56119],[43.4827,-1.56143],[43.48268,-1.56153],[43.48262,-1.56161],[43.48262,-1.56171],[43.48243,-1.56192],[43.48248,-1.56226],[43.48204,-1.56254],[43.48174,-1.56291],[43.48155,-1.56299],[43.4813,-1.56304],[43.48102,-1.5631],[43.48078,-1.56323],[43.48059,-1.56334],[43.48035,-1.56356],[43.48028,-1.56363],[43.47995,-1.56392],[43.47961,-1.5641],[43.47934,-1.5642],[43.47885,-1.56463],[43.47881,-1.56467],[43.47877,-1.56462],[43.47873,-1.56459],[43.47868,-1.56459],[43.47864,-1.56461],[43.4786,-1.56466],[43.4785,-1.56464],[43.4783,-1.56472],[43.47819,-1.56503],[43.47787,-1.56517],[43.47764,-1.56536],[43.47759,-1.56539],[43.47741,-1.56543],[43.47725,-1.56544],[43.4772,-1.56546],[43.47714,-1.56551],[43.4771,-1.56555],[43.47705,-1.56557],[43.47701,-1.56556],[43.4769,-1.5656],[43.47665,-1.56573],[43.47618,-1.56595],[43.476,-1.56602],[43.4757,-1.56611],[43.47509,-1.56629],[43.47493,-1.56635],[43.475,-1.56668],[43.475,-1.56681],[43.47509,-1.5669],[43.4751,-1.56705],[43.475,-1.56717],[43.47511,-1.56708],[43.47523,-1.56714],[43.47532,-1.56717],[43.47521,-1.56725],[43.47531,-1.5674],[43.4755,-1.5674],[43.47585,-1.5674],[43.47607,-1.56753],[43.47607,-1.56753],[43.47585,-1.5674],[43.4755,-1.5674],[43.47531,-1.5674],[43.47521,-1.56725],[43.47495,-1.56737],[43.4747,-1.56755],[43.4744,-1.56773],[43.47373,-1.56799],[43.4734,-1.56817],[43.47324,-1.56788],[43.47317,-1.56757],[43.4732,-1.56748],[43.47307,-1.56701],[43.47306,-1.56687],[43.47306,-1.56679],[43.47299,-1.56677],[43.47294,-1.56679],[43.47291,-1.56689],[43.47266,-1.56735],[43.4725,-1.56741],[43.47221,-1.56768],[43.47135,-1.56861],[43.47123,-1.56843],[43.4711,-1.56824],[43.47103,-1.56814],[43.47091,-1.56833],[43.47038,-1.56881],[43.46991,-1.56921],[43.46973,-1.56936],[43.46901,-1.56995],[43.46854,-1.57037],[43.46801,-1.57082],[43.46781,-1.57098],[43.46724,-1.57146],[43.46713,-1.57156],[43.46717,-1.57164],[43.46714,-1.57184],[43.46702,-1.57193],[43.46683,-1.57199],[43.46666,-1.57206],[43.46639,-1.57225],[43.46616,-1.57231],[43.46595,-1.5723],[43.46572,-1.57222],[43.46555,-1.57212],[43.46539,-1.572],[43.46527,-1.57194],[43.46522,-1.57193],[43.46516,-1.57192],[43.46513,-1.57207],[43.46505,-1.57231],[43.46509,-1.57233],[43.46523,-1.57245],[43.46538,-1.57244],[43.46551,-1.57257],[43.46557,-1.57293],[43.46554,-1.57334],[43.46548,-1.57356],[43.46535,-1.57371],[43.46523,-1.5737],[43.46517,-1.57369],[43.46507,-1.5739],[43.46501,-1.57401],[43.46476,-1.57431],[43.46443,-1.57477],[43.46415,-1.57527],[43.46393,-1.57543],[43.46364,-1.57551],[43.46326,-1.57577],[43.46296,-1.57611],[43.46257,-1.57688],[43.46244,-1.5771],[43.46201,-1.57755],[43.46175,-1.57761],[43.46141,-1.5775],[43.46098,-1.57714],[43.46065,-1.57714],[43.46057,-1.5769],[43.46035,-1.57686],[43.46032,-1.5766],[43.46032,-1.57611],[43.46021,-1.5757],[43.46008,-1.57544],[43.4598,-1.5751],[43.4592,-1.57494],[43.45889,-1.57488],[43.45876,-1.57473],[43.45868,-1.57458],[43.45864,-1.57437],[43.45849,-1.57384],[43.45829,-1.57369],[43.45803,-1.57348],[43.45781,-1.57334],[43.45766,-1.57332],[43.45743,-1.57328],[43.45721,-1.57309],[43.45712,-1.57277],[43.45708,-1.57245],[43.4569,-1.57235],[43.45672,-1.57238],[43.45653,-1.57248],[43.45628,-1.57269],[43.45578,-1.57313],[43.45556,-1.57327],[43.4554,-1.57332],[43.45532,-1.57341],[43.45477,-1.5735],[43.45413,-1.57366],[43.45332,-1.5739],[43.45286,-1.57399],[43.45238,-1.57402],[43.45222,-1.57402],[43.45193,-1.57408],[43.45173,-1.57418],[43.45143,-1.57434],[43.45114,-1.57454],[43.4509,-1.57485],[43.45074,-1.57516],[43.45046,-1.57618],[43.45013,-1.57703],[43.44973,-1.57791],[43.44951,-1.57894],[43.44934,-1.57969],[43.44917,-1.58004],[43.44892,-1.58036],[43.44874,-1.58161],[43.44886,-1.58302],[43.4492,-1.58294],[43.44949,-1.58289],[43.4497,-1.58302],[43.44967,-1.5832],[43.44897,-1.58354],[43.44891,-1.58383],[43.44893,-1.58412],[43.44886,-1.58413],[43.44861,-1.58417],[43.44861,-1.58417],[43.44886,-1.58413],[43.44893,-1.58412],[43.44891,-1.58383],[43.44897,-1.58354],[43.44967,-1.5832],[43.4497,-1.58302],[43.44949,-1.58289],[43.4492,-1.58294],[43.44886,-1.58302],[43.44842,-1.58305],[43.44792,-1.58331],[43.44757,-1.58346],[43.44665,-1.58411],[43.44582,-1.58451],[43.44511,-1.58468],[43.44499,-1.58476],[43.44433,-1.58487],[43.44408,-1.58491],[43.44398,-1.58495],[43.44361,-1.58523],[43.44333,-1.5854],[43.44325,-1.58544],[43.44314,-1.58557],[43.44297,-1.5858],[43.44291,-1.58576],[43.44275,-1.58587],[43.44268,-1.58601],[43.44253,-1.58628],[43.44243,-1.58641],[43.44226,-1.5867],[43.442,-1.58713],[43.44183,-1.58739],[43.44159,-1.58784],[43.4412,-1.58845],[43.44108,-1.58864],[43.44079,-1.58897],[43.44073,-1.58903],[43.44027,-1.58941],[43.43987,-1.58971],[43.43959,-1.58994],[43.43934,-1.59013],[43.43935,-1.59017],[43.43927,-1.59034],[43.4391,-1.59105],[43.43894,-1.59183],[43.43887,-1.59197],[43.4389,-1.59217],[43.43891,-1.59225],[43.43885,-1.59272],[43.43857,-1.5928],[43.43842,-1.59277],[43.43824,-1.59275],[43.43809,-1.59286],[43.43797,-1.593],[43.43781,-1.5931],[43.4378,-1.59327],[43.43779,-1.59344],[43.43776,-1.59357],[43.43766,-1.59386],[43.43768,-1.59404],[43.43776,-1.59403],[43.43784,-1.59434],[43.43785,-1.59471],[43.43789,-1.59491],[43.43793,-1.5949],[43.43798,-1.59496],[43.43805,-1.59496],[43.43812,-1.59498],[43.43824,-1.59493],[43.43852,-1.59477],[43.43815,-1.59498],[43.43811,-1.59501],[43.43803,-1.59499],[43.43799,-1.59493],[43.43792,-1.59492],[43.43791,-1.59477],[43.43785,-1.59464],[43.43781,-1.59412],[43.43769,-1.59402],[43.43766,-1.59405],[43.43763,-1.59411],[43.43756,-1.59447],[43.43742,-1.59447],[43.437,-1.59362],[43.4362,-1.59465],[43.43527,-1.59587],[43.43493,-1.59624],[43.43446,-1.59655],[43.43412,-1.59672],[43.434,-1.59677],[43.43344,-1.59699],[43.43327,-1.59699],[43.43311,-1.59689],[43.43279,-1.59677],[43.4324,-1.59657],[43.43229,-1.59657],[43.43212,-1.5968],[43.43191,-1.5971],[43.4316,-1.59756],[43.43158,-1.59764],[43.43157,-1.59779],[43.43154,-1.59793],[43.43148,-1.59801],[43.43137,-1.59805],[43.43127,-1.5981],[43.4312,-1.59798],[43.43113,-1.59802],[43.431,-1.59826],[43.43067,-1.59872],[43.43057,-1.5988],[43.43035,-1.59909],[43.43027,-1.59918],[43.43023,-1.59928],[43.43013,-1.59944],[43.42999,-1.59961],[43.42967,-1.60003],[43.42972,-1.60012],[43.42968,-1.60029],[43.42962,-1.60032],[43.42954,-1.60034],[43.42944,-1.60047],[43.4289,-1.6011],[43.42854,-1.60153],[43.42808,-1.60212],[43.42779,-1.60247],[43.42766,-1.60258],[43.42753,-1.60279],[43.42742,-1.60291],[43.42728,-1.60303],[43.42718,-1.6032],[43.42713,-1.60334],[43.4271,-1.60359],[43.4271,-1.6037],[43.42705,-1.60391],[43.42667,-1.60375],[43.42653,-1.60373],[43.42652,-1.60394],[43.42646,-1.60453],[43.42631,-1.60498],[43.42614,-1.60524],[43.42584,-1.60559],[43.42578,-1.6058],[43.42544,-1.60705],[43.42534,-1.60755],[43.42515,-1.60878],[43.42528,-1.60894],[43.42563,-1.60877],[43.42573,-1.60878],[43.42578,-1.60885],[43.42587,-1.60912],[43.42586,-1.60922],[43.42584,-1.6093],[43.42573,-1.6095],[43.42565,-1.60966],[43.42562,-1.60981],[43.42563,-1.60992],[43.42591,-1.61023],[43.426,-1.61064],[43.42608,-1.611],[43.42609,-1.61124],[43.42594,-1.61188],[43.42588,-1.61182],[43.42582,-1.61177],[43.42568,-1.61192],[43.42567,-1.61197],[43.42535,-1.61195],[43.42523,-1.61191],[43.42517,-1.61216],[43.42497,-1.61271],[43.42491,-1.61284],[43.42471,-1.61313],[43.42449,-1.61366],[43.42436,-1.61399],[43.42426,-1.61439],[43.42393,-1.61515],[43.42335,-1.61591],[43.42331,-1.61599],[43.42329,-1.61638],[43.42322,-1.61671],[43.42291,-1.61767],[43.42283,-1.6179],[43.4228,-1.61796],[43.42251,-1.61845],[43.42244,-1.6185],[43.42238,-1.61853],[43.42232,-1.61849],[43.42228,-1.61842],[43.42221,-1.61837],[43.42202,-1.61857],[43.42198,-1.6188],[43.42195,-1.61903],[43.42175,-1.61923],[43.42159,-1.61932],[43.4214,-1.61927],[43.42113,-1.61932],[43.42086,-1.61947],[43.42075,-1.6195],[43.42055,-1.61942],[43.42016,-1.61911],[43.41981,-1.61907],[43.41846,-1.62028],[43.4184,-1.62037],[43.41837,-1.62041],[43.41825,-1.62062],[43.41814,-1.62084],[43.41696,-1.62293],[43.41644,-1.62386],[43.41603,-1.62459],[43.41595,-1.62474],[43.41564,-1.6253],[43.41553,-1.62546],[43.41522,-1.62602],[43.41508,-1.62624],[43.41499,-1.62632],[43.41478,-1.62649],[43.41477,-1.62655],[43.41452,-1.6265],[43.41424,-1.6264],[43.41414,-1.62633],[43.41404,-1.62637],[43.41403,-1.62643],[43.41407,-1.62661],[43.41406,-1.6267],[43.41399,-1.62675],[43.41388,-1.62672],[43.41383,-1.62687],[43.41388,-1.6272],[43.41408,-1.62781],[43.41389,-1.62726],[43.41383,-1.62701],[43.41385,-1.6268],[43.41389,-1.62669],[43.41389,-1.62659],[43.41385,-1.62651],[43.41371,-1.62636],[43.41352,-1.62627],[43.4132,-1.62628],[43.41277,-1.62618],[43.41273,-1.62626],[43.41258,-1.62689],[43.41249,-1.62745],[43.4124,-1.62792],[43.41219,-1.62864],[43.41203,-1.62938],[43.41198,-1.62952],[43.41168,-1.63064],[43.41163,-1.63101],[43.41157,-1.6313],[43.41157,-1.63135],[43.41158,-1.6314],[43.41157,-1.63145],[43.41154,-1.63148],[43.41155,-1.63152],[43.41155,-1.6316],[43.41152,-1.63176],[43.41146,-1.632],[43.41136,-1.63233],[43.41128,-1.63271],[43.41114,-1.63325],[43.41098,-1.63399],[43.41081,-1.63444],[43.41072,-1.63472],[43.41057,-1.63503],[43.41049,-1.63515],[43.41019,-1.63547],[43.40991,-1.63571],[43.40948,-1.63602],[43.40935,-1.63619],[43.40917,-1.63653],[43.40913,-1.63692],[43.40894,-1.6372],[43.40877,-1.63741],[43.40856,-1.63772],[43.40844,-1.63787],[43.40815,-1.6384],[43.40807,-1.63847],[43.40801,-1.63847],[43.40764,-1.63805],[43.40753,-1.63823],[43.40752,-1.63829],[43.40787,-1.63901],[43.40786,-1.63907],[43.40753,-1.63979],[43.40741,-1.64014],[43.40728,-1.64035],[43.40705,-1.64085],[43.40704,-1.64098],[43.40686,-1.64135],[43.40669,-1.64147],[43.40658,-1.64162],[43.40642,-1.64171],[43.40592,-1.64205],[43.40566,-1.64221],[43.40549,-1.64231],[43.40525,-1.64238],[43.40459,-1.64238],[43.40423,-1.64235],[43.40407,-1.64236],[43.40403,-1.64256],[43.40387,-1.64293],[43.40357,-1.64346],[43.40335,-1.64375],[43.40298,-1.64414],[43.4027,-1.64446],[43.40251,-1.64445],[43.40224,-1.64457],[43.40149,-1.64501],[43.40088,-1.64519],[43.40066,-1.6455],[43.40047,-1.6462],[43.40045,-1.64636],[43.40043,-1.64654],[43.40031,-1.64679],[43.40017,-1.64708],[43.39997,-1.64746],[43.3999,-1.6475],[43.39988,-1.64764],[43.3996,-1.64773],[43.39919,-1.64772],[43.39896,-1.64764],[43.39848,-1.64837],[43.39807,-1.64897],[43.3976,-1.64922],[43.39726,-1.64945],[43.39709,-1.64966],[43.39677,-1.65047],[43.39653,-1.65087],[43.39632,-1.65043],[43.39595,-1.64967],[43.3959,-1.64983],[43.39552,-1.65136],[43.39527,-1.65208],[43.39495,-1.65248],[43.39479,-1.65262],[43.39467,-1.65274],[43.39461,-1.65281],[43.39448,-1.65287],[43.39453,-1.65298],[43.39472,-1.65326],[43.39484,-1.65351],[43.3949,-1.65382],[43.39489,-1.65415],[43.39479,-1.65448],[43.39454,-1.6549],[43.39404,-1.65579],[43.39367,-1.65644],[43.39323,-1.6572],[43.39299,-1.65747],[43.39232,-1.65822],[43.39204,-1.65843],[43.39159,-1.65853],[43.39134,-1.65863],[43.39124,-1.65871],[43.39082,-1.65917],[43.39067,-1.65919],[43.39039,-1.65908],[43.38973,-1.65929],[43.38954,-1.65953],[43.38906,-1.66016],[43.3889,-1.66045],[43.38874,-1.66094],[43.38856,-1.66135],[43.38826,-1.66115],[43.38801,-1.66126],[43.38767,-1.66104],[43.38752,-1.66127],[43.38631,-1.66126],[43.38641,-1.66095],[43.38641,-1.66095]],"profile":[[0.0,23],[0.09,17],[0.19,11],[0.28,16],[0.38,25],[0.47,34],[0.57,42],[0.66,54],[0.75,53],[0.85,53],[0.94,50],[1.04,41],[1.13,40],[1.22,29],[1.32,35],[1.41,28],[1.51,17],[1.6,8],[1.7,8],[1.79,11],[1.88,14],[1.98,15],[2.07,22],[2.17,44],[2.26,43],[2.36,51],[2.45,54],[2.54,45],[2.64,31],[2.73,28],[2.83,25],[2.92,24],[3.02,20],[3.11,19],[3.2,17],[3.3,18],[3.39,15],[3.49,13],[3.58,13],[3.67,14],[3.77,16],[3.86,11],[3.96,4],[4.05,7],[4.15,10],[4.24,13],[4.33,19],[4.43,30],[4.52,32],[4.62,42],[4.71,40],[4.81,37],[4.9,41],[4.99,39],[5.09,38],[5.18,41],[5.28,52],[5.37,55],[5.46,57],[5.56,60],[5.65,61],[5.75,65],[5.84,66],[5.94,69],[6.03,76],[6.12,77],[6.22,68],[6.31,61],[6.41,57],[6.5,47],[6.6,49],[6.69,56],[6.78,64],[6.88,69],[6.97,69],[7.07,71],[7.16,74],[7.26,68],[7.35,65],[7.44,65],[7.54,69],[7.63,72],[7.73,71],[7.82,72],[7.91,72],[8.01,67],[8.1,59],[8.2,53],[8.29,48],[8.39,42],[8.48,32],[8.57,19],[8.67,12],[8.76,12],[8.86,21],[8.95,23],[9.05,26],[9.14,22],[9.23,19],[9.33,17],[9.42,13],[9.52,9],[9.61,7],[9.7,5],[9.8,3],[9.89,5],[9.99,8],[10.08,13],[10.18,18],[10.27,20],[10.36,22],[10.46,26],[10.55,29],[10.65,26],[10.74,22],[10.84,23],[10.93,27],[11.02,30],[11.12,26],[11.21,20],[11.31,1],[11.4,0],[11.5,21],[11.59,25],[11.68,26],[11.78,29],[11.87,34],[11.97,28],[12.06,19],[12.15,15],[12.25,17],[12.34,21],[12.44,19],[12.53,16],[12.63,12],[12.72,14],[12.81,17],[12.91,16],[13.0,20],[13.1,22],[13.19,32],[13.29,37],[13.38,33],[13.47,28],[13.57,14],[13.66,25],[13.76,36],[13.85,42],[13.94,39],[14.04,34],[14.13,30],[14.23,30],[14.32,30],[14.42,31],[14.51,28],[14.6,28],[14.7,23],[14.79,17],[14.89,12],[14.98,6],[15.08,5],[15.17,2],[15.26,2],[15.36,2],[15.45,7],[15.55,12],[15.64,12],[15.74,14],[15.83,16],[15.92,24],[16.02,30],[16.11,36],[16.21,40],[16.3,44],[16.39,47],[16.49,38],[16.58,34],[16.68,31],[16.77,31],[16.87,34],[16.96,32],[17.05,32],[17.15,26],[17.24,24],[17.34,21],[17.43,22],[17.53,24],[17.62,26],[17.71,29],[17.81,27],[17.9,20],[18.0,17],[18.09,15],[18.18,13],[18.28,11],[18.37,9],[18.47,8],[18.56,8],[18.66,9],[18.75,8]]},"sat1":{"stops":[{"name":"Hondarribia (Palacio Obispo)","lat":43.364,"lon":-1.793,"km":0.0},{"name":"Guadalupe sanctuary","lat":43.3745,"lon":-1.8295,"km":4.82},{"name":"Jaizkibel summit","lat":43.3449,"lon":-1.859,"km":10.04},{"name":"Pasai Donibane","lat":43.326,"lon":-1.928,"km":18.2}],"km":18.2,"climb_m":801,"top_m":515,"line":[[43.36402,-1.79322],[43.36398,-1.79334],[43.36389,-1.79345],[43.36398,-1.79346],[43.36401,-1.79421],[43.36387,-1.79452],[43.36382,-1.79477],[43.36376,-1.79494],[43.36373,-1.79542],[43.36332,-1.79559],[43.36308,-1.79569],[43.36296,-1.79583],[43.36294,-1.79636],[43.36294,-1.79667],[43.36301,-1.79733],[43.36286,-1.79767],[43.36254,-1.79788],[43.36286,-1.79864],[43.36302,-1.79893],[43.36312,-1.79912],[43.36312,-1.79931],[43.36317,-1.79941],[43.36325,-1.79963],[43.36332,-1.79993],[43.36345,-1.80018],[43.3635,-1.80035],[43.36373,-1.80063],[43.36391,-1.80088],[43.36398,-1.80112],[43.36391,-1.80137],[43.36379,-1.80145],[43.36369,-1.80153],[43.36354,-1.80177],[43.36338,-1.80218],[43.36319,-1.80278],[43.36286,-1.80353],[43.36261,-1.80396],[43.36248,-1.80414],[43.36235,-1.80476],[43.36231,-1.80521],[43.36226,-1.80584],[43.36197,-1.80679],[43.36203,-1.80732],[43.36229,-1.80768],[43.36257,-1.80811],[43.36294,-1.8086],[43.36311,-1.80886],[43.36312,-1.80937],[43.36319,-1.80972],[43.36325,-1.81008],[43.36315,-1.81038],[43.36309,-1.81072],[43.36306,-1.81099],[43.36297,-1.81114],[43.36286,-1.81119],[43.36302,-1.81154],[43.3633,-1.81177],[43.36339,-1.81201],[43.36318,-1.81227],[43.36281,-1.81222],[43.3625,-1.81215],[43.36237,-1.81222],[43.36225,-1.81267],[43.36216,-1.81319],[43.36217,-1.81346],[43.36209,-1.81368],[43.36204,-1.81414],[43.36215,-1.81455],[43.36221,-1.81532],[43.36234,-1.8163],[43.36242,-1.81677],[43.36263,-1.81699],[43.36287,-1.81672],[43.36304,-1.81658],[43.36319,-1.81665],[43.36324,-1.81685],[43.36328,-1.81709],[43.36338,-1.81714],[43.36349,-1.81699],[43.36366,-1.81694],[43.36375,-1.81715],[43.36383,-1.81815],[43.36374,-1.81834],[43.36369,-1.81861],[43.36371,-1.81865],[43.36381,-1.81865],[43.36387,-1.81872],[43.36394,-1.8189],[43.36401,-1.81897],[43.3641,-1.819],[43.36422,-1.81906],[43.36428,-1.81917],[43.36432,-1.8194],[43.36431,-1.81962],[43.36435,-1.81971],[43.36446,-1.81969],[43.36454,-1.81971],[43.36467,-1.81996],[43.36486,-1.82025],[43.36502,-1.82042],[43.36525,-1.82067],[43.36579,-1.82117],[43.36621,-1.8212],[43.36643,-1.82121],[43.3665,-1.82122],[43.36657,-1.82119],[43.36676,-1.82123],[43.3668,-1.82128],[43.36683,-1.8214],[43.36675,-1.82145],[43.36669,-1.82168],[43.36651,-1.82214],[43.36626,-1.82317],[43.36594,-1.82393],[43.3658,-1.82437],[43.36586,-1.82468],[43.36582,-1.82486],[43.36603,-1.82539],[43.36614,-1.82626],[43.36656,-1.82767],[43.36701,-1.82864],[43.36738,-1.82874],[43.36765,-1.82877],[43.36836,-1.82915],[43.3689,-1.82999],[43.36949,-1.83074],[43.36993,-1.83119],[43.37015,-1.83119],[43.3705,-1.83104],[43.37103,-1.83117],[43.37155,-1.8311],[43.37176,-1.83103],[43.37214,-1.83061],[43.37244,-1.83035],[43.37286,-1.83014],[43.3736,-1.82971],[43.37413,-1.82939],[43.37436,-1.82949],[43.37436,-1.82949],[43.37413,-1.82939],[43.3736,-1.82971],[43.37286,-1.83014],[43.37244,-1.83035],[43.37214,-1.83061],[43.37176,-1.83103],[43.37155,-1.8311],[43.37103,-1.83117],[43.3705,-1.83104],[43.37015,-1.83119],[43.36993,-1.83119],[43.36949,-1.83074],[43.3689,-1.82999],[43.36836,-1.82915],[43.36765,-1.82877],[43.36729,-1.82882],[43.36697,-1.82892],[43.36683,-1.82889],[43.36681,-1.82899],[43.3668,-1.82912],[43.36678,-1.82919],[43.36667,-1.82925],[43.36647,-1.82917],[43.36635,-1.82908],[43.36561,-1.82825],[43.36505,-1.82818],[43.36445,-1.82842],[43.36417,-1.82856],[43.36396,-1.8286],[43.36345,-1.82953],[43.36334,-1.82995],[43.3631,-1.83041],[43.36297,-1.83057],[43.36291,-1.83092],[43.36266,-1.83143],[43.36244,-1.83204],[43.36231,-1.83229],[43.3621,-1.8327],[43.36198,-1.83295],[43.3618,-1.83323],[43.36194,-1.83352],[43.36225,-1.8337],[43.36243,-1.83401],[43.36243,-1.83425],[43.36236,-1.83447],[43.36212,-1.83449],[43.36152,-1.83469],[43.36098,-1.83503],[43.36067,-1.83542],[43.35979,-1.83686],[43.35977,-1.837],[43.35983,-1.83759],[43.35972,-1.83806],[43.35938,-1.83879],[43.35917,-1.83956],[43.35865,-1.83982],[43.35705,-1.84058],[43.3562,-1.84082],[43.35467,-1.84167],[43.35437,-1.8419],[43.35264,-1.84336],[43.35231,-1.84368],[43.35211,-1.84421],[43.35185,-1.84484],[43.35155,-1.84519],[43.35044,-1.84625],[43.35028,-1.84653],[43.35032,-1.84744],[43.35023,-1.84786],[43.34989,-1.84853],[43.34988,-1.84895],[43.35025,-1.84943],[43.35065,-1.84991],[43.35071,-1.85011],[43.35063,-1.85067],[43.35039,-1.85026],[43.35012,-1.85009],[43.34988,-1.84984],[43.34979,-1.84986],[43.34976,-1.84997],[43.34988,-1.85031],[43.34993,-1.85048],[43.34991,-1.85062],[43.34985,-1.85068],[43.34969,-1.85072],[43.34961,-1.8508],[43.34878,-1.85203],[43.3478,-1.85317],[43.34683,-1.8542],[43.34641,-1.85523],[43.3458,-1.85668],[43.3456,-1.85766],[43.34551,-1.85782],[43.34526,-1.85797],[43.34499,-1.85807],[43.34484,-1.85808],[43.34441,-1.85803],[43.3437,-1.85837],[43.34369,-1.85869],[43.3437,-1.85943],[43.34353,-1.8599],[43.34333,-1.86027],[43.34309,-1.86079],[43.34295,-1.86121],[43.34291,-1.86144],[43.34299,-1.86156],[43.34307,-1.86167],[43.34316,-1.86183],[43.34328,-1.86203],[43.34346,-1.8623],[43.34356,-1.86244],[43.3437,-1.86265],[43.34379,-1.86282],[43.34393,-1.863],[43.34413,-1.86331],[43.3441,-1.86342],[43.34389,-1.86356],[43.34361,-1.86359],[43.34339,-1.8637],[43.34316,-1.86376],[43.34295,-1.86386],[43.34263,-1.86398],[43.34225,-1.86429],[43.342,-1.86461],[43.34175,-1.86488],[43.34145,-1.86529],[43.34116,-1.86583],[43.34088,-1.86627],[43.34078,-1.86644],[43.34054,-1.8666],[43.34025,-1.86709],[43.34,-1.86764],[43.33994,-1.86782],[43.33982,-1.86775],[43.33977,-1.86752],[43.33968,-1.86706],[43.33947,-1.86607],[43.33931,-1.8653],[43.33916,-1.86516],[43.33899,-1.86552],[43.33873,-1.86631],[43.33855,-1.86738],[43.33824,-1.86899],[43.33766,-1.8705],[43.33722,-1.87139],[43.33683,-1.87297],[43.33623,-1.87451],[43.33593,-1.87593],[43.33563,-1.87664],[43.33522,-1.87728],[43.33486,-1.87816],[43.33438,-1.87993],[43.3343,-1.88107],[43.33452,-1.88289],[43.3345,-1.88374],[43.3343,-1.88397],[43.33416,-1.88422],[43.33395,-1.88443],[43.33377,-1.88471],[43.33363,-1.88504],[43.33353,-1.88547],[43.33335,-1.8866],[43.33321,-1.88721],[43.33304,-1.88753],[43.33252,-1.88785],[43.3321,-1.88827],[43.33174,-1.88868],[43.33129,-1.88927],[43.33101,-1.89005],[43.33088,-1.89108],[43.33097,-1.89161],[43.33155,-1.89268],[43.33155,-1.8936],[43.33118,-1.89515],[43.33098,-1.89595],[43.3309,-1.8962],[43.33075,-1.89661],[43.33059,-1.89706],[43.33067,-1.89765],[43.33094,-1.89794],[43.33145,-1.89799],[43.33161,-1.89818],[43.3317,-1.89843],[43.33201,-1.89857],[43.33212,-1.89885],[43.33223,-1.89904],[43.33251,-1.89915],[43.33252,-1.89939],[43.33259,-1.89952],[43.33254,-1.89971],[43.33239,-1.89986],[43.33205,-1.90017],[43.3318,-1.90057],[43.33168,-1.9009],[43.33163,-1.90109],[43.33162,-1.90131],[43.33165,-1.90164],[43.33177,-1.90195],[43.33204,-1.90229],[43.33211,-1.90253],[43.33212,-1.9029],[43.33218,-1.90324],[43.33241,-1.90391],[43.33249,-1.90406],[43.33262,-1.90411],[43.33262,-1.90453],[43.33252,-1.90512],[43.33244,-1.90562],[43.33236,-1.90633],[43.3323,-1.90704],[43.33225,-1.90747],[43.33215,-1.90777],[43.3319,-1.90822],[43.33155,-1.90883],[43.33138,-1.90911],[43.33133,-1.90928],[43.33123,-1.90978],[43.33105,-1.91042],[43.33097,-1.91103],[43.33084,-1.91159],[43.33075,-1.91202],[43.33076,-1.91239],[43.33073,-1.91256],[43.33036,-1.9135],[43.33014,-1.91409],[43.33002,-1.91428],[43.32996,-1.91427],[43.32997,-1.91413],[43.32996,-1.9138],[43.32992,-1.91375],[43.32986,-1.91374],[43.3298,-1.91376],[43.32967,-1.91386],[43.32941,-1.91389],[43.32911,-1.91406],[43.32887,-1.91427],[43.32875,-1.91449],[43.32861,-1.91486],[43.3285,-1.91502],[43.32847,-1.91523],[43.32846,-1.91549],[43.32845,-1.91638],[43.3285,-1.91689],[43.32887,-1.91833],[43.32896,-1.91875],[43.32873,-1.91929],[43.32849,-1.91989],[43.32846,-1.92017],[43.3285,-1.9205],[43.32848,-1.92074],[43.32833,-1.9209],[43.32823,-1.92091],[43.32812,-1.92076],[43.32804,-1.92052],[43.32796,-1.9203],[43.32779,-1.91996],[43.32771,-1.91989],[43.32765,-1.91985],[43.3276,-1.9199],[43.32757,-1.91992],[43.32752,-1.91986],[43.32744,-1.9198],[43.32734,-1.9197],[43.32726,-1.91963],[43.32717,-1.91984],[43.327,-1.91967],[43.32685,-1.91962],[43.32671,-1.91965],[43.3265,-1.91973],[43.32633,-1.91984],[43.32622,-1.92],[43.32615,-1.92006],[43.32628,-1.92162],[43.32639,-1.92167],[43.32625,-1.92193],[43.32617,-1.92203],[43.32601,-1.92213],[43.32588,-1.92222],[43.32578,-1.92234],[43.32562,-1.92255],[43.32553,-1.92274],[43.32547,-1.92296],[43.3254,-1.9237],[43.3254,-1.92452],[43.32552,-1.92456],[43.32561,-1.92486],[43.32586,-1.92552],[43.32596,-1.92596],[43.32599,-1.92617],[43.32621,-1.92638],[43.32632,-1.92685],[43.32631,-1.92724],[43.32637,-1.9276],[43.32654,-1.92824],[43.32639,-1.92847],[43.32596,-1.92845],[43.32596,-1.92845]],"profile":[[0.0,19],[0.09,16],[0.18,17],[0.27,19],[0.36,20],[0.46,17],[0.55,9],[0.64,7],[0.73,5],[0.82,8],[0.91,11],[1.0,17],[1.09,24],[1.19,25],[1.28,26],[1.37,29],[1.46,33],[1.55,35],[1.64,39],[1.73,38],[1.82,41],[1.91,44],[2.01,49],[2.1,58],[2.19,72],[2.28,85],[2.37,96],[2.46,106],[2.55,117],[2.64,120],[2.73,129],[2.83,138],[2.92,143],[3.01,150],[3.1,173],[3.19,189],[3.28,196],[3.37,200],[3.46,202],[3.56,207],[3.65,212],[3.74,221],[3.83,231],[3.92,231],[4.01,222],[4.1,209],[4.19,194],[4.28,181],[4.38,167],[4.47,154],[4.56,151],[4.65,146],[4.74,136],[4.83,127],[4.92,130],[5.01,141],[5.11,148],[5.2,152],[5.29,160],[5.38,175],[5.47,190],[5.56,199],[5.65,213],[5.74,226],[5.83,238],[5.93,245],[6.02,258],[6.11,277],[6.2,292],[6.29,300],[6.38,305],[6.47,316],[6.56,323],[6.66,328],[6.75,316],[6.84,302],[6.93,311],[7.02,317],[7.11,326],[7.2,336],[7.29,336],[7.38,341],[7.48,351],[7.57,361],[7.66,367],[7.75,367],[7.84,370],[7.93,382],[8.02,403],[8.11,398],[8.2,401],[8.3,405],[8.39,409],[8.48,420],[8.57,427],[8.66,427],[8.75,439],[8.84,447],[8.93,442],[9.03,444],[9.12,451],[9.21,456],[9.3,473],[9.39,481],[9.48,491],[9.57,503],[9.66,509],[9.75,510],[9.85,515],[9.94,512],[10.03,512],[10.12,513],[10.21,504],[10.3,486],[10.39,477],[10.48,474],[10.58,454],[10.67,432],[10.76,431],[10.85,434],[10.94,430],[11.03,425],[11.12,423],[11.21,424],[11.3,419],[11.4,414],[11.49,396],[11.58,363],[11.67,358],[11.76,360],[11.85,360],[11.94,361],[12.03,352],[12.12,350],[12.22,345],[12.31,339],[12.4,333],[12.49,324],[12.58,317],[12.67,310],[12.76,305],[12.85,309],[12.95,301],[13.04,310],[13.13,311],[13.22,304],[13.31,293],[13.4,286],[13.49,277],[13.58,262],[13.67,236],[13.77,223],[13.86,215],[13.95,216],[14.04,218],[14.13,227],[14.22,225],[14.31,220],[14.4,216],[14.5,198],[14.59,188],[14.68,198],[14.77,207],[14.86,219],[14.95,209],[15.04,212],[15.13,222],[15.22,220],[15.32,218],[15.41,209],[15.5,202],[15.59,196],[15.68,191],[15.77,187],[15.86,188],[15.95,186],[16.05,184],[16.14,177],[16.23,168],[16.32,137],[16.41,126],[16.5,120],[16.59,109],[16.68,96],[16.77,84],[16.87,50],[16.96,24],[17.05,28],[17.14,22],[17.23,18],[17.32,0],[17.41,5],[17.5,12],[17.59,11],[17.69,13],[17.78,20],[17.87,28],[17.96,39],[18.05,61],[18.14,54]]},"sat2":{"stops":[{"name":"Pasai San Pedro","lat":43.324,"lon":-1.932,"km":0.0},{"name":"Monte Ul\u00eda","lat":43.329,"lon":-1.959,"km":3.12},{"name":"Zurriola beach","lat":43.3255,"lon":-1.9775,"km":5.12},{"name":"San Sebasti\u00e1n (Pensi\u00f3n Garibai)","lat":43.3197,"lon":-1.9836,"km":6.2}],"km":6.2,"climb_m":271,"top_m":209,"line":[[43.32401,-1.93206],[43.32414,-1.93203],[43.32419,-1.93202],[43.32421,-1.9321],[43.32423,-1.93219],[43.32433,-1.93228],[43.32437,-1.93232],[43.32445,-1.93236],[43.32452,-1.93237],[43.32458,-1.9324],[43.32461,-1.93239],[43.32462,-1.93243],[43.32459,-1.93247],[43.32446,-1.93294],[43.32437,-1.93344],[43.32458,-1.93349],[43.32457,-1.93358],[43.32443,-1.93454],[43.3244,-1.9347],[43.32436,-1.93499],[43.32437,-1.93512],[43.3244,-1.93524],[43.32444,-1.93534],[43.32452,-1.93544],[43.32453,-1.9356],[43.32452,-1.93572],[43.32452,-1.93575],[43.32445,-1.93599],[43.32433,-1.9359],[43.32431,-1.93593],[43.3244,-1.93599],[43.32436,-1.93616],[43.32439,-1.93618],[43.3245,-1.93637],[43.32451,-1.9364],[43.3244,-1.93665],[43.32429,-1.93698],[43.32427,-1.93706],[43.32415,-1.93723],[43.3241,-1.93748],[43.32404,-1.93772],[43.324,-1.93785],[43.32396,-1.938],[43.32402,-1.93809],[43.32403,-1.93816],[43.32405,-1.93823],[43.32407,-1.93838],[43.32408,-1.93841],[43.3241,-1.93846],[43.32412,-1.93852],[43.32415,-1.93858],[43.32417,-1.93861],[43.32421,-1.93864],[43.32425,-1.93868],[43.32435,-1.93878],[43.32441,-1.93884],[43.32448,-1.93892],[43.32453,-1.93896],[43.3246,-1.939],[43.32465,-1.93902],[43.32471,-1.93903],[43.32478,-1.93903],[43.32487,-1.93904],[43.3249,-1.93904],[43.32492,-1.93902],[43.32496,-1.93897],[43.32499,-1.93894],[43.32501,-1.93893],[43.32505,-1.93893],[43.3251,-1.93895],[43.3252,-1.939],[43.32525,-1.93903],[43.32531,-1.93908],[43.32535,-1.93911],[43.32539,-1.93912],[43.32545,-1.93913],[43.3255,-1.93913],[43.32553,-1.93915],[43.32556,-1.93917],[43.32559,-1.9392],[43.32563,-1.93926],[43.32566,-1.93934],[43.32569,-1.93939],[43.32571,-1.93943],[43.32574,-1.93946],[43.32576,-1.93949],[43.32579,-1.93955],[43.32583,-1.93966],[43.32587,-1.93974],[43.3259,-1.93979],[43.32592,-1.93982],[43.32595,-1.93983],[43.32596,-1.93982],[43.32597,-1.9398],[43.32595,-1.93973],[43.32594,-1.93968],[43.32593,-1.93964],[43.32595,-1.93966],[43.32599,-1.9397],[43.32607,-1.93974],[43.32612,-1.93978],[43.32619,-1.9398],[43.32624,-1.93982],[43.32628,-1.93982],[43.32637,-1.93981],[43.32643,-1.93981],[43.32647,-1.9398],[43.32649,-1.93983],[43.32655,-1.93995],[43.3266,-1.94002],[43.32663,-1.9401],[43.32666,-1.94019],[43.32669,-1.9403],[43.32672,-1.94038],[43.32675,-1.94045],[43.32676,-1.94049],[43.32676,-1.94053],[43.32675,-1.94058],[43.32673,-1.94065],[43.32669,-1.94076],[43.32666,-1.94085],[43.32663,-1.94094],[43.32661,-1.94101],[43.32659,-1.94107],[43.32655,-1.94115],[43.32654,-1.94119],[43.3265,-1.94129],[43.32646,-1.94137],[43.32641,-1.94144],[43.32634,-1.94145],[43.32612,-1.94147],[43.32596,-1.94147],[43.32574,-1.94145],[43.32568,-1.94148],[43.32557,-1.9415],[43.32549,-1.94157],[43.32545,-1.94166],[43.32542,-1.94178],[43.32541,-1.94191],[43.32544,-1.94203],[43.32554,-1.94227],[43.32564,-1.94244],[43.3257,-1.94249],[43.32586,-1.94256],[43.32592,-1.94265],[43.32609,-1.94262],[43.32626,-1.94261],[43.32639,-1.94265],[43.32679,-1.94288],[43.32687,-1.94294],[43.32697,-1.94304],[43.32708,-1.94313],[43.3272,-1.9432],[43.32738,-1.94326],[43.32763,-1.94334],[43.32773,-1.94336],[43.32775,-1.9434],[43.3278,-1.94343],[43.3279,-1.94347],[43.328,-1.94352],[43.32808,-1.94356],[43.32816,-1.9436],[43.32829,-1.9437],[43.32842,-1.94382],[43.32854,-1.94393],[43.32859,-1.94398],[43.3286,-1.94404],[43.32857,-1.94417],[43.32857,-1.94421],[43.32863,-1.94427],[43.32865,-1.94431],[43.32877,-1.94443],[43.3288,-1.94445],[43.32873,-1.94466],[43.32867,-1.94478],[43.32862,-1.94487],[43.32852,-1.94505],[43.32851,-1.94508],[43.32832,-1.94545],[43.32834,-1.94552],[43.32837,-1.9456],[43.32841,-1.9457],[43.32845,-1.94577],[43.32851,-1.94585],[43.32852,-1.94596],[43.32852,-1.94612],[43.32849,-1.94632],[43.32845,-1.94651],[43.32845,-1.9467],[43.32849,-1.94678],[43.32852,-1.94683],[43.3286,-1.94697],[43.32867,-1.94706],[43.32875,-1.94714],[43.32883,-1.94723],[43.32889,-1.94735],[43.32894,-1.94744],[43.32899,-1.9475],[43.32906,-1.94758],[43.32913,-1.94769],[43.3292,-1.94777],[43.32929,-1.94781],[43.3294,-1.94788],[43.32949,-1.94799],[43.32957,-1.94806],[43.32952,-1.94816],[43.32948,-1.94825],[43.32943,-1.94841],[43.32939,-1.94858],[43.32934,-1.94877],[43.32931,-1.94892],[43.32926,-1.94905],[43.32922,-1.9492],[43.3292,-1.94925],[43.32914,-1.94931],[43.32909,-1.94939],[43.329,-1.94951],[43.32893,-1.94961],[43.32885,-1.9497],[43.3288,-1.94975],[43.32876,-1.94981],[43.32872,-1.94987],[43.3287,-1.94992],[43.32866,-1.94999],[43.32863,-1.95011],[43.32861,-1.9502],[43.32859,-1.95033],[43.32859,-1.95043],[43.32859,-1.9505],[43.32857,-1.95054],[43.32854,-1.95058],[43.3285,-1.95064],[43.32846,-1.95075],[43.3284,-1.95088],[43.32835,-1.95099],[43.32821,-1.95134],[43.32819,-1.95139],[43.32815,-1.95147],[43.32809,-1.95155],[43.32803,-1.95162],[43.32789,-1.95169],[43.32784,-1.95176],[43.32776,-1.95212],[43.32776,-1.95214],[43.32769,-1.95251],[43.32767,-1.95272],[43.32767,-1.95291],[43.32808,-1.9541],[43.32819,-1.95433],[43.32821,-1.95443],[43.32826,-1.95475],[43.32832,-1.95487],[43.32858,-1.95522],[43.32878,-1.95552],[43.32889,-1.9557],[43.32899,-1.95591],[43.32903,-1.95612],[43.32903,-1.95628],[43.32904,-1.95655],[43.32901,-1.95685],[43.32903,-1.95712],[43.3291,-1.95744],[43.32911,-1.95767],[43.32908,-1.95778],[43.32902,-1.95792],[43.32896,-1.95809],[43.32893,-1.9582],[43.32888,-1.95856],[43.32887,-1.95885],[43.32885,-1.95897],[43.32882,-1.95929],[43.3288,-1.95957],[43.32877,-1.95973],[43.32872,-1.95981],[43.32865,-1.95984],[43.32856,-1.95986],[43.32857,-1.96003],[43.32854,-1.96016],[43.32862,-1.96057],[43.32864,-1.96071],[43.32856,-1.96081],[43.32851,-1.96086],[43.32846,-1.96094],[43.32843,-1.961],[43.32843,-1.96107],[43.32847,-1.9611],[43.32856,-1.9611],[43.32862,-1.9611],[43.32866,-1.96115],[43.32868,-1.96123],[43.3287,-1.96136],[43.32873,-1.96153],[43.32875,-1.96164],[43.3288,-1.96177],[43.32882,-1.9619],[43.32882,-1.96204],[43.32879,-1.96217],[43.32877,-1.96223],[43.32877,-1.96237],[43.3288,-1.96264],[43.32883,-1.96297],[43.32885,-1.96314],[43.32884,-1.96327],[43.32881,-1.96345],[43.32879,-1.96359],[43.32879,-1.96376],[43.32879,-1.96393],[43.32876,-1.96411],[43.32875,-1.96422],[43.32882,-1.96448],[43.32901,-1.96492],[43.32915,-1.96524],[43.3293,-1.96558],[43.32939,-1.96574],[43.3293,-1.96575],[43.32926,-1.96574],[43.3292,-1.96571],[43.32915,-1.96568],[43.32903,-1.96562],[43.32898,-1.96558],[43.32885,-1.96553],[43.32896,-1.96571],[43.32907,-1.96602],[43.32907,-1.96608],[43.32906,-1.96615],[43.32903,-1.96624],[43.32902,-1.9663],[43.32902,-1.9665],[43.32901,-1.96684],[43.329,-1.96686],[43.32899,-1.96686],[43.32897,-1.96684],[43.32891,-1.96665],[43.32887,-1.96647],[43.3288,-1.96627],[43.32878,-1.96626],[43.32876,-1.96628],[43.32872,-1.96639],[43.32872,-1.9664],[43.32872,-1.96667],[43.32872,-1.96681],[43.32871,-1.96687],[43.3287,-1.96693],[43.32868,-1.967],[43.32866,-1.96705],[43.32864,-1.96708],[43.3286,-1.9671],[43.32854,-1.96713],[43.32851,-1.96717],[43.32847,-1.96723],[43.32845,-1.96726],[43.32844,-1.9673],[43.32843,-1.96735],[43.32843,-1.96742],[43.32841,-1.96749],[43.3284,-1.96754],[43.32838,-1.96756],[43.32833,-1.96759],[43.32827,-1.96762],[43.32824,-1.96765],[43.32823,-1.96767],[43.3282,-1.9677],[43.32819,-1.96775],[43.32818,-1.96779],[43.32819,-1.96788],[43.32819,-1.96793],[43.32819,-1.96797],[43.32818,-1.96801],[43.32817,-1.96805],[43.32816,-1.96812],[43.32815,-1.96815],[43.32816,-1.96818],[43.32817,-1.96823],[43.3282,-1.96827],[43.32823,-1.9683],[43.32825,-1.96832],[43.32826,-1.96835],[43.32819,-1.96834],[43.32809,-1.96836],[43.32804,-1.96836],[43.32797,-1.9684],[43.32793,-1.96846],[43.32793,-1.96851],[43.32793,-1.96855],[43.32793,-1.96861],[43.32793,-1.96868],[43.32792,-1.96876],[43.3279,-1.96881],[43.32786,-1.96887],[43.3278,-1.96892],[43.32764,-1.96903],[43.32751,-1.96913],[43.32735,-1.96924],[43.32715,-1.96934],[43.32704,-1.96942],[43.32692,-1.96956],[43.32685,-1.96965],[43.32678,-1.96974],[43.32675,-1.96983],[43.32669,-1.96992],[43.32665,-1.96998],[43.32648,-1.97022],[43.32644,-1.97031],[43.32642,-1.97035],[43.32639,-1.97043],[43.32623,-1.97079],[43.32622,-1.97084],[43.32609,-1.97093],[43.32606,-1.97095],[43.32614,-1.97106],[43.32621,-1.97116],[43.32623,-1.97118],[43.32637,-1.97136],[43.32648,-1.97145],[43.32655,-1.97152],[43.32669,-1.97168],[43.32674,-1.97192],[43.32676,-1.972],[43.32665,-1.97215],[43.32648,-1.97246],[43.32631,-1.97288],[43.3259,-1.97401],[43.32588,-1.97411],[43.32586,-1.97426],[43.32569,-1.97483],[43.32556,-1.97525],[43.32522,-1.97618],[43.32512,-1.97647],[43.32508,-1.97747],[43.32506,-1.97787],[43.32501,-1.97929],[43.32499,-1.97929],[43.32496,-1.97929],[43.32449,-1.9798],[43.32442,-1.97975],[43.32438,-1.97972],[43.3241,-1.9796],[43.32382,-1.97941],[43.3238,-1.97945],[43.32379,-1.97948],[43.32335,-1.98066],[43.32335,-1.98067],[43.32334,-1.98069],[43.32333,-1.98074],[43.32331,-1.98079],[43.3233,-1.98083],[43.3233,-1.98085],[43.32328,-1.9809],[43.323,-1.98202],[43.32295,-1.98199],[43.32279,-1.98195],[43.32278,-1.98198],[43.32275,-1.98206],[43.32269,-1.98201],[43.3225,-1.98251],[43.32244,-1.98255],[43.32242,-1.9826],[43.3224,-1.98266],[43.32176,-1.98222],[43.32173,-1.9822],[43.3217,-1.98221],[43.32147,-1.98284],[43.32144,-1.98282],[43.32142,-1.98281],[43.3214,-1.98279],[43.32138,-1.98278],[43.32135,-1.98285],[43.32132,-1.98294],[43.32108,-1.98357],[43.32104,-1.9836],[43.32102,-1.98365],[43.321,-1.98371],[43.32102,-1.98372],[43.32081,-1.9843],[43.32077,-1.98432],[43.32014,-1.98388],[43.3201,-1.98398],[43.32007,-1.98396],[43.32001,-1.98388],[43.31996,-1.98385],[43.31968,-1.98365],[43.31968,-1.98365]],"profile":[[0.0,21],[0.03,25],[0.06,30],[0.09,34],[0.13,35],[0.16,37],[0.19,41],[0.22,45],[0.25,45],[0.28,44],[0.31,43],[0.34,42],[0.38,42],[0.41,39],[0.44,38],[0.47,37],[0.5,34],[0.53,33],[0.56,32],[0.59,33],[0.63,34],[0.66,37],[0.69,42],[0.72,46],[0.75,48],[0.78,48],[0.81,49],[0.84,51],[0.88,56],[0.91,63],[0.94,63],[0.97,71],[1.0,78],[1.03,90],[1.06,99],[1.09,101],[1.13,101],[1.16,98],[1.19,93],[1.22,88],[1.25,83],[1.28,79],[1.31,78],[1.34,79],[1.38,82],[1.41,89],[1.44,93],[1.47,99],[1.5,102],[1.53,107],[1.56,114],[1.59,121],[1.63,126],[1.66,129],[1.69,130],[1.72,127],[1.75,125],[1.78,124],[1.81,126],[1.84,128],[1.88,129],[1.91,130],[1.94,135],[1.97,138],[2.0,139],[2.03,142],[2.06,144],[2.1,141],[2.13,140],[2.16,152],[2.19,162],[2.22,169],[2.25,177],[2.28,182],[2.31,184],[2.35,184],[2.38,183],[2.41,181],[2.44,179],[2.47,177],[2.5,177],[2.53,178],[2.56,180],[2.6,182],[2.63,183],[2.66,185],[2.69,188],[2.72,191],[2.75,194],[2.78,196],[2.81,198],[2.85,201],[2.88,204],[2.91,207],[2.94,208],[2.97,208],[3.0,209],[3.03,206],[3.06,202],[3.1,200],[3.13,199],[3.16,199],[3.19,198],[3.22,196],[3.25,194],[3.28,192],[3.31,190],[3.35,188],[3.38,185],[3.41,181],[3.44,177],[3.47,172],[3.5,169],[3.53,166],[3.56,163],[3.6,160],[3.63,158],[3.66,157],[3.69,155],[3.72,152],[3.75,149],[3.78,149],[3.82,148],[3.85,146],[3.88,141],[3.91,136],[3.94,133],[3.97,134],[4.0,129],[4.03,124],[4.07,114],[4.1,103],[4.13,90],[4.16,81],[4.19,77],[4.22,66],[4.25,58],[4.28,49],[4.32,41],[4.35,35],[4.38,30],[4.41,26],[4.44,22],[4.47,19],[4.5,17],[4.53,17],[4.57,16],[4.6,12],[4.63,8],[4.66,6],[4.69,7],[4.72,7],[4.75,7],[4.78,7],[4.82,7],[4.85,7],[4.88,7],[4.91,7],[4.94,6],[4.97,6],[5.0,6],[5.03,5],[5.07,5],[5.1,4],[5.13,3],[5.16,3],[5.19,3],[5.22,3],[5.25,3],[5.28,3],[5.32,3],[5.35,4],[5.38,3],[5.41,5],[5.44,5],[5.47,1],[5.5,0],[5.53,1],[5.57,6],[5.6,12],[5.63,14],[5.66,14],[5.69,13],[5.72,12],[5.75,11],[5.79,12],[5.82,13],[5.85,15],[5.88,16],[5.91,17],[5.94,17],[5.97,18],[6.0,17],[6.04,16],[6.07,14],[6.1,14],[6.13,15],[6.16,16],[6.19,16],[6.22,16]]}};
+const LAND={"land":{"type":"MultiPolygon","coordinates":[[[[-2.96847,43.27718],[-2.9685,43.27826],[-2.96837,43.28054],[-2.96777,43.28239],[-2.96221,43.27182],[-2.95784,43.26851],[-2.95126,43.26635],[-2.95716,43.26556],[-2.95892,43.266],[-2.96208,43.2684],[-2.96411,43.27041],[-2.96756,43.27522],[-2.96847,43.27718]]],[[[-2.12307,43.29448],[-2.12371,43.2938],[-2.12408,43.29395],[-2.12307,43.29448]]],[[[-2.15009,43.29593],[-2.14938,43.29579],[-2.14874,43.29453],[-2.14955,43.29489],[-2.15009,43.29593]]],[[[-2.14991,43.2962],[-2.15091,43.29738],[-2.15067,43.2973],[-2.14992,43.29678],[-2.14991,43.2962]]],[[[-1.99789,43.32286],[-1.99805,43.3225],[-1.99697,43.32217],[-1.99809,43.32119],[-2.00129,43.32059],[-2.00061,43.32094],[-2.00096,43.32131],[-2.00061,43.32189],[-2.00102,43.32195],[-1.99789,43.32286]]],[[[-3.07884,43.35496],[-3.07796,43.35462],[-3.07814,43.35399],[-3.07955,43.35434],[-3.07884,43.35496]]],[[[-2.49403,43.36669],[-2.49549,43.3661],[-2.49621,43.36513],[-2.49701,43.36599],[-2.49691,43.36697],[-2.49511,43.36825],[-2.49418,43.36792],[-2.49362,43.36837],[-2.49352,43.36789],[-2.49403,43.36669]]],[[[-3.0988,43.36812],[-3.09971,43.36757],[-3.1,43.36778],[-3.1,43.3686],[-3.08511,43.37766],[-3.08403,43.37797],[-3.08374,43.3777],[-3.09444,43.37129],[-3.09406,43.37069],[-3.0954,43.36986],[-3.09597,43.37031],[-3.09914,43.36845],[-3.0988,43.36812]]],[[[-3.078,43.37925],[-3.07784,43.37958],[-3.07695,43.37935],[-3.07711,43.37902],[-3.078,43.37925]]],[[[-3.09127,43.36361],[-3.09177,43.36371],[-3.09097,43.3642],[-3.09082,43.36385],[-3.08961,43.36462],[-3.09079,43.36383],[-3.09049,43.36357],[-3.09101,43.36326],[-3.09119,43.36353],[-3.09274,43.36251],[-3.08845,43.36054],[-3.08765,43.36094],[-3.08695,43.36073],[-3.08216,43.36368],[-3.07746,43.36337],[-3.07752,43.36281],[-3.08165,43.36308],[-3.08617,43.36047],[-3.08022,43.35829],[-3.08122,43.35652],[-3.07933,43.35519],[-3.08116,43.35437],[-3.08139,43.3536],[-3.08097,43.35302],[-3.07947,43.35326],[-3.08006,43.35311],[-3.07994,43.35281],[-3.08081,43.35294],[-3.0812,43.35185],[-3.07927,43.35281],[-3.07973,43.35243],[-3.07832,43.35238],[-3.07749,43.35461],[-3.07578,43.35465],[-3.07512,43.35511],[-3.07276,43.36193],[-3.07218,43.36263],[-3.05995,43.36183],[-3.04587,43.35926],[-3.04521,43.3588],[-3.04531,43.35852],[-3.04771,43.35884],[-3.04813,43.35711],[-3.04689,43.35679],[-3.0688,43.35967],[-3.07074,43.35449],[-3.06155,43.35032],[-3.05722,43.35538],[-3.05351,43.35369],[-3.05768,43.34868],[-3.05634,43.34815],[-3.05754,43.34663],[-3.05518,43.34559],[-3.05442,43.34638],[-3.0545,43.34709],[-3.04615,43.34331],[-3.04104,43.34929],[-3.04041,43.34938],[-3.04535,43.35182],[-3.03261,43.34652],[-3.03183,43.34664],[-3.03162,43.3463],[-3.03278,43.346],[-3.03269,43.34564],[-3.03434,43.34354],[-3.03219,43.34331],[-3.03236,43.34206],[-3.03846,43.34272],[-3.04095,43.34081],[-3.03091,43.33967],[-3.03141,43.33727],[-3.03834,43.338],[-3.04244,43.34001],[-3.04375,43.33915],[-3.03733,43.33591],[-3.03713,43.33616],[-3.0289,43.33523],[-3.02925,43.33346],[-3.0286,43.33339],[-3.02962,43.33186],[-3.02819,43.33137],[-3.02839,43.33106],[-3.03087,43.33181],[-3.03108,43.33155],[-3.03054,43.33133],[-3.03121,43.33122],[-3.02955,43.33024],[-3.03042,43.33075],[-3.03098,43.33016],[-3.02983,43.32923],[-3.02456,43.32804],[-3.02349,43.32733],[-3.02301,43.3276],[-3.02547,43.33042],[-3.02586,43.33029],[-3.02552,43.3305],[-3.02654,43.33222],[-3.02287,43.32754],[-3.01022,43.31508],[-3.00663,43.31439],[-3.0054,43.31744],[-3.00956,43.3187],[-3.00954,43.31874],[-3.00448,43.31724],[-2.98882,43.31152],[-2.98796,43.31146],[-2.98715,43.3106],[-2.98648,43.31065],[-2.98207,43.3086],[-2.98068,43.30741],[-2.97995,43.30526],[-2.98041,43.30326],[-2.98218,43.30375],[-2.98245,43.30332],[-2.98012,43.30247],[-2.97966,43.30147],[-2.98035,43.30094],[-2.97904,43.29864],[-2.97773,43.29901],[-2.97848,43.30091],[-2.97647,43.29726],[-2.97369,43.2934],[-2.97147,43.28837],[-2.97197,43.28302],[-2.97369,43.28242],[-2.97695,43.27992],[-2.97751,43.27795],[-2.97652,43.27618],[-2.97763,43.27358],[-2.97721,43.27244],[-2.97546,43.2707],[-2.97353,43.26672],[-2.97625,43.26469],[-2.97617,43.2636],[-2.97565,43.26277],[-2.97303,43.26124],[-2.97093,43.25933],[-2.97045,43.25929],[-2.97306,43.26146],[-2.97526,43.26279],[-2.97573,43.2635],[-2.97575,43.26481],[-2.97378,43.26583],[-2.97318,43.26669],[-2.97494,43.27068],[-2.97718,43.27357],[-2.97607,43.27613],[-2.97687,43.27824],[-2.97657,43.27899],[-2.97487,43.28079],[-2.97125,43.28278],[-2.97116,43.28655],[-2.97069,43.28764],[-2.96931,43.28664],[-2.96838,43.28499],[-2.96992,43.27706],[-2.96962,43.27586],[-2.96645,43.27236],[-2.96511,43.27005],[-2.96252,43.26761],[-2.9593,43.26535],[-2.95682,43.26479],[-2.94921,43.26577],[-2.94954,43.26604],[-2.94639,43.26657],[-2.94889,43.26645],[-2.94012,43.26922],[-2.93391,43.26942],[-2.93228,43.26914],[-2.9307,43.26827],[-2.92448,43.2636],[-2.92401,43.26301],[-2.92431,43.26168],[-2.92721,43.25884],[-2.92743,43.25785],[-2.92555,43.25567],[-2.92275,43.25407],[-2.9228,43.25157],[-2.92177,43.2507],[-2.92108,43.24643],[-2.92057,43.24629],[-2.92131,43.25065],[-2.9223,43.25191],[-2.92194,43.25331],[-2.92217,43.25425],[-2.92499,43.25571],[-2.92688,43.25785],[-2.92665,43.25873],[-2.92469,43.26016],[-2.92359,43.26158],[-2.92349,43.26329],[-2.93049,43.26903],[-2.93283,43.26992],[-2.93913,43.27004],[-2.94992,43.26681],[-2.95367,43.26764],[-2.95779,43.26931],[-2.95994,43.27083],[-2.96165,43.27287],[-2.96499,43.27905],[-2.96446,43.27921],[-2.96721,43.28397],[-2.96757,43.28635],[-2.97062,43.28966],[-2.97179,43.29241],[-2.96774,43.29386],[-2.96627,43.2952],[-2.96375,43.29624],[-2.96283,43.29819],[-2.95622,43.29824],[-2.95493,43.30027],[-2.95307,43.30035],[-2.95155,43.30104],[-2.95511,43.30067],[-2.95573,43.30026],[-2.95623,43.29898],[-2.95694,43.29861],[-2.96296,43.29859],[-2.96383,43.29789],[-2.96405,43.29681],[-2.96672,43.29546],[-2.96804,43.29411],[-2.97198,43.29282],[-2.97364,43.29587],[-2.97565,43.29845],[-2.97731,43.30257],[-2.97713,43.30295],[-2.97829,43.30699],[-2.97969,43.30885],[-2.98203,43.31037],[-2.98105,43.30995],[-2.98001,43.30923],[-2.97915,43.30839],[-2.97882,43.30854],[-2.97956,43.30978],[-2.97855,43.30846],[-2.97749,43.30892],[-2.97801,43.30998],[-2.97963,43.3112],[-2.98302,43.31273],[-2.98556,43.31292],[-2.98717,43.31231],[-2.99141,43.31393],[-2.99095,43.31385],[-2.99053,43.31486],[-2.99158,43.31524],[-3.00441,43.31839],[-3.01392,43.32149],[-3.01832,43.32541],[-3.02083,43.32888],[-3.02044,43.32885],[-3.01879,43.32676],[-3.01775,43.32702],[-3.01639,43.32788],[-3.01834,43.32872],[-3.01703,43.33033],[-3.01695,43.33037],[-3.01621,43.33035],[-3.01693,43.33032],[-3.01822,43.32873],[-3.0165,43.32798],[-3.01594,43.32819],[-3.01613,43.32845],[-3.01563,43.32905],[-3.0153,43.32891],[-3.01543,43.32922],[-3.01483,43.32938],[-3.01585,43.32981],[-3.01537,43.33039],[-3.01562,43.32983],[-3.01471,43.32941],[-3.01414,43.33],[-3.01053,43.33553],[-3.01015,43.33667],[-3.01091,43.33811],[-3.01531,43.34047],[-3.01396,43.33926],[-3.01493,43.33858],[-3.01824,43.34058],[-3.01986,43.34001],[-3.02151,43.3403],[-3.02162,43.34001],[-3.02042,43.33863],[-3.01712,43.33701],[-3.02024,43.33826],[-3.02632,43.33899],[-3.02206,43.33869],[-3.02132,43.33919],[-3.02233,43.341],[-3.02311,43.34107],[-3.02297,43.34068],[-3.0273,43.34115],[-3.02688,43.34124],[-3.02675,43.34181],[-3.0278,43.34196],[-3.01482,43.34061],[-3.01273,43.34465],[-3.01261,43.34786],[-3.0152,43.3492],[-3.0155,43.34891],[-3.01491,43.34879],[-3.01509,43.34842],[-3.01824,43.35092],[-3.01989,43.35145],[-3.01913,43.3515],[-3.0192,43.35205],[-3.02308,43.35447],[-3.02143,43.35379],[-3.02009,43.35481],[-3.01896,43.35742],[-3.01935,43.35842],[-3.02065,43.35901],[-3.02167,43.35879],[-3.02137,43.35928],[-3.02257,43.36004],[-3.02356,43.36006],[-3.02375,43.36088],[-3.02453,43.36166],[-3.03237,43.36639],[-3.03555,43.36971],[-3.03728,43.37097],[-3.03722,43.37233],[-3.03807,43.37281],[-3.03942,43.3729],[-3.03958,43.37339],[-3.0375,43.37314],[-3.03667,43.37412],[-3.03591,43.37413],[-3.03604,43.37442],[-3.03564,43.37449],[-3.03588,43.37522],[-3.0349,43.37506],[-3.03507,43.37548],[-3.03402,43.37506],[-3.03467,43.37575],[-3.03372,43.3752],[-3.03429,43.37569],[-3.03334,43.37548],[-3.03327,43.37681],[-3.03241,43.37647],[-3.03211,43.37705],[-3.03282,43.3778],[-3.03103,43.37772],[-3.03074,43.37842],[-3.03115,43.37906],[-3.02978,43.37838],[-3.02711,43.3787],[-3.02223,43.37824],[-3.02123,43.37906],[-3.01606,43.38041],[-3.01446,43.3814],[-3.01423,43.3819],[-3.01452,43.3822],[-3.01334,43.38279],[-3.00887,43.38177],[-3.00583,43.38226],[-3.00267,43.3844],[-3.00254,43.38554],[-3.00353,43.38628],[-3.00252,43.38591],[-3.00141,43.38656],[-3.00181,43.38687],[-2.99949,43.38648],[-2.99832,43.38673],[-2.99457,43.3886],[-2.99203,43.3905],[-2.99166,43.39094],[-2.99267,43.39122],[-2.9929,43.39151],[-2.99279,43.3916],[-2.99066,43.3915],[-2.99035,43.39181],[-2.99118,43.39256],[-2.99011,43.39299],[-2.99017,43.39355],[-2.98941,43.39387],[-2.99057,43.39528],[-2.98797,43.39517],[-2.98696,43.39469],[-2.9859,43.39501],[-2.98501,43.3957],[-2.98565,43.39701],[-2.98572,43.39838],[-2.98449,43.39892],[-2.98462,43.39926],[-2.98192,43.3997],[-2.9815,43.40019],[-2.98168,43.40059],[-2.97981,43.40139],[-2.97859,43.40142],[-2.97833,43.40165],[-2.97868,43.40198],[-2.97629,43.40252],[-2.97426,43.40389],[-2.97356,43.40486],[-2.97378,43.4055],[-2.97195,43.40726],[-2.97186,43.40871],[-2.97128,43.40945],[-2.97217,43.41097],[-2.97069,43.41122],[-2.97044,43.41266],[-2.96736,43.4129],[-2.96731,43.41256],[-2.96668,43.41259],[-2.96548,43.41322],[-2.9655,43.41428],[-2.96464,43.41448],[-2.96345,43.41454],[-2.96187,43.41377],[-2.96141,43.41422],[-2.96166,43.41491],[-2.96013,43.41554],[-2.95926,43.41544],[-2.95953,43.41464],[-2.95921,43.41456],[-2.95931,43.41418],[-2.95874,43.41419],[-2.95971,43.41363],[-2.9596,43.41284],[-2.95619,43.41245],[-2.95547,43.41185],[-2.95456,43.41182],[-2.95273,43.41092],[-2.95154,43.41145],[-2.95173,43.41192],[-2.95081,43.41177],[-2.95095,43.41242],[-2.95039,43.41224],[-2.94977,43.41334],[-2.94964,43.41285],[-2.95047,43.41191],[-2.95051,43.41099],[-2.94699,43.40874],[-2.94786,43.40797],[-2.95081,43.40725],[-2.95233,43.40541],[-2.95224,43.40439],[-2.95149,43.4035],[-2.94606,43.40184],[-2.94635,43.39861],[-2.94222,43.3967],[-2.94209,43.39571],[-2.94252,43.39481],[-2.94151,43.39293],[-2.94061,43.39301],[-2.94134,43.39731],[-2.94401,43.39914],[-2.94493,43.40252],[-2.95088,43.40423],[-2.95135,43.40489],[-2.95092,43.40564],[-2.94665,43.40759],[-2.94694,43.40739],[-2.94603,43.40657],[-2.94531,43.40733],[-2.94589,43.40793],[-2.94636,43.40777],[-2.94566,43.40853],[-2.94607,43.4095],[-2.94863,43.41076],[-2.9493,43.41148],[-2.94812,43.41066],[-2.94622,43.41147],[-2.94443,43.41284],[-2.94392,43.41421],[-2.94434,43.41609],[-2.94569,43.41827],[-2.94731,43.41918],[-2.94795,43.41906],[-2.9474,43.41938],[-2.94837,43.41894],[-2.94847,43.4184],[-2.94919,43.41809],[-2.9489,43.4174],[-2.94941,43.41826],[-2.95184,43.41768],[-2.95221,43.41805],[-2.95254,43.41775],[-2.95298,43.41799],[-2.95269,43.41861],[-2.95042,43.42005],[-2.95179,43.42134],[-2.95292,43.42095],[-2.95345,43.42129],[-2.95217,43.42206],[-2.95205,43.42297],[-2.95545,43.42194],[-2.95523,43.42269],[-2.95358,43.42411],[-2.95256,43.42444],[-2.95368,43.42737],[-2.95291,43.42858],[-2.95205,43.42875],[-2.95147,43.43008],[-2.95085,43.43045],[-2.9473,43.42979],[-2.94699,43.43069],[-2.94587,43.43124],[-2.94571,43.43385],[-2.9473,43.43488],[-2.94642,43.43534],[-2.94717,43.4355],[-2.94661,43.43612],[-2.94592,43.43626],[-2.94522,43.436],[-2.94532,43.43555],[-2.94013,43.4345],[-2.93493,43.4342],[-2.93391,43.43476],[-2.93175,43.43441],[-2.92861,43.43621],[-2.92513,43.43665],[-2.92436,43.43643],[-2.92284,43.43732],[-2.9202,43.43731],[-2.92001,43.43785],[-2.91869,43.43861],[-2.91702,43.43839],[-2.91687,43.43799],[-2.91501,43.43863],[-2.91404,43.43771],[-2.91317,43.43772],[-2.91221,43.43696],[-2.91119,43.43679],[-2.91005,43.43806],[-2.9105,43.43836],[-2.91054,43.43871],[-2.91004,43.43856],[-2.91053,43.43901],[-2.90871,43.43838],[-2.90937,43.43884],[-2.90804,43.43828],[-2.90751,43.43841],[-2.90594,43.43728],[-2.90447,43.43805],[-2.9022,43.43686],[-2.90186,43.43637],[-2.90356,43.43517],[-2.90315,43.43423],[-2.90231,43.43408],[-2.90295,43.43358],[-2.90202,43.43348],[-2.90261,43.43313],[-2.90145,43.43287],[-2.90172,43.43258],[-2.90116,43.43248],[-2.90125,43.43217],[-2.89933,43.4317],[-2.89896,43.43172],[-2.89876,43.43232],[-2.89945,43.4326],[-2.89858,43.43236],[-2.89863,43.43284],[-2.89779,43.43341],[-2.89998,43.43249],[-2.90051,43.43301],[-2.90061,43.43389],[-2.89991,43.43284],[-2.89906,43.43312],[-2.89973,43.43346],[-2.89825,43.43366],[-2.89655,43.43455],[-2.89425,43.43303],[-2.89404,43.4319],[-2.89226,43.43279],[-2.89307,43.43416],[-2.89289,43.43468],[-2.8921,43.43506],[-2.89072,43.43491],[-2.88803,43.43585],[-2.88613,43.43542],[-2.88531,43.43609],[-2.88226,43.43525],[-2.88165,43.43549],[-2.88161,43.43604],[-2.88049,43.43633],[-2.87867,43.43541],[-2.87762,43.43573],[-2.87765,43.43541],[-2.87646,43.43521],[-2.87513,43.43575],[-2.87561,43.43499],[-2.87511,43.43526],[-2.87037,43.43511],[-2.86919,43.43419],[-2.87023,43.43277],[-2.86904,43.43228],[-2.86812,43.43111],[-2.86572,43.43037],[-2.86537,43.4307],[-2.86328,43.43025],[-2.86253,43.43076],[-2.85981,43.43089],[-2.85511,43.43061],[-2.85306,43.43],[-2.85044,43.43008],[-2.84732,43.43286],[-2.84498,43.43262],[-2.84378,43.43171],[-2.84299,43.43182],[-2.84226,43.43254],[-2.84039,43.43279],[-2.83908,43.43207],[-2.83668,43.43193],[-2.83443,43.4313],[-2.83257,43.43146],[-2.83117,43.43205],[-2.82851,43.43131],[-2.82643,43.43183],[-2.82512,43.43348],[-2.82501,43.43417],[-2.82446,43.434],[-2.8233,43.43442],[-2.82029,43.43262],[-2.81963,43.43284],[-2.81956,43.43244],[-2.81831,43.43284],[-2.81817,43.43321],[-2.81724,43.43323],[-2.81729,43.43355],[-2.81628,43.43268],[-2.81516,43.43241],[-2.81244,43.43216],[-2.8113,43.43256],[-2.81065,43.43147],[-2.81138,43.43101],[-2.81179,43.42979],[-2.81094,43.43086],[-2.81108,43.43044],[-2.80777,43.42989],[-2.80453,43.43056],[-2.80475,43.43087],[-2.79997,43.43275],[-2.80001,43.43382],[-2.79856,43.43583],[-2.79854,43.43644],[-2.79773,43.43658],[-2.79791,43.4368],[-2.79626,43.43785],[-2.79638,43.4388],[-2.79677,43.43891],[-2.796,43.43898],[-2.79637,43.4394],[-2.79372,43.43993],[-2.79399,43.44075],[-2.79277,43.44056],[-2.79324,43.44118],[-2.79263,43.44094],[-2.7925,43.44149],[-2.78949,43.44194],[-2.78941,43.44245],[-2.78859,43.4424],[-2.78789,43.44351],[-2.78466,43.4444],[-2.78421,43.44516],[-2.78469,43.44612],[-2.78562,43.44676],[-2.78641,43.44625],[-2.78696,43.44667],[-2.78625,43.44724],[-2.78645,43.44749],[-2.78595,43.44725],[-2.78593,43.44805],[-2.78519,43.44767],[-2.78482,43.44824],[-2.78403,43.44791],[-2.78331,43.44822],[-2.78388,43.44767],[-2.78368,43.44695],[-2.78433,43.44664],[-2.78444,43.44591],[-2.78296,43.44476],[-2.77968,43.44419],[-2.77783,43.44484],[-2.77669,43.44477],[-2.77389,43.44617],[-2.77386,43.44717],[-2.77272,43.4477],[-2.77233,43.44733],[-2.77164,43.44812],[-2.76836,43.44855],[-2.76824,43.44916],[-2.76717,43.44846],[-2.76598,43.44832],[-2.76076,43.44971],[-2.75915,43.45127],[-2.75697,43.45237],[-2.75619,43.45373],[-2.75475,43.45443],[-2.75336,43.45638],[-2.75217,43.4564],[-2.75203,43.45686],[-2.75139,43.45662],[-2.75069,43.45537],[-2.74826,43.45376],[-2.74684,43.45214],[-2.7474,43.45068],[-2.74665,43.44995],[-2.74754,43.44937],[-2.74805,43.44842],[-2.74794,43.44455],[-2.74596,43.44272],[-2.74319,43.43802],[-2.74327,43.4359],[-2.74257,43.43445],[-2.73968,43.43266],[-2.73914,43.42998],[-2.7387,43.42941],[-2.73617,43.42807],[-2.73541,43.42811],[-2.73597,43.42763],[-2.73258,43.42709],[-2.72987,43.42605],[-2.72966,43.42675],[-2.72886,43.42649],[-2.72917,43.42624],[-2.72887,43.42603],[-2.7279,43.42594],[-2.72823,43.42629],[-2.72747,43.42634],[-2.72663,43.42573],[-2.72677,43.42603],[-2.72533,43.4261],[-2.72512,43.42644],[-2.72459,43.42621],[-2.72338,43.42666],[-2.72269,43.42647],[-2.72287,43.42598],[-2.7226,43.42583],[-2.72087,43.42654],[-2.72048,43.4255],[-2.71975,43.42555],[-2.72131,43.42393],[-2.71985,43.42339],[-2.72017,43.42234],[-2.72006,43.42194],[-2.71945,43.42194],[-2.71937,43.42073],[-2.71832,43.42065],[-2.70962,43.42251],[-2.70973,43.42217],[-2.71622,43.4209],[-2.71587,43.4208],[-2.71616,43.42075],[-2.71586,43.41996],[-2.71624,43.42063],[-2.71848,43.42013],[-2.71883,43.41945],[-2.71803,43.41872],[-2.71943,43.41867],[-2.71891,43.42029],[-2.71975,43.42058],[-2.72083,43.41995],[-2.71996,43.41957],[-2.72012,43.41868],[-2.72211,43.41881],[-2.72356,43.4184],[-2.72321,43.41806],[-2.72257,43.41828],[-2.72224,43.41762],[-2.72006,43.41752],[-2.71845,43.41759],[-2.71839,43.41803],[-2.7133,43.41838],[-2.71266,43.4192],[-2.71315,43.42042],[-2.71275,43.42071],[-2.71163,43.41878],[-2.70881,43.41856],[-2.70595,43.41725],[-2.70471,43.41741],[-2.70423,43.41726],[-2.70406,43.41623],[-2.70265,43.41648],[-2.70178,43.4152],[-2.70057,43.41533],[-2.7004,43.41515],[-2.70154,43.41442],[-2.70097,43.41393],[-2.70159,43.41344],[-2.69974,43.41172],[-2.69946,43.41062],[-2.69831,43.41046],[-2.69704,43.41108],[-2.69695,43.40858],[-2.69776,43.4089],[-2.69908,43.40833],[-2.69844,43.408],[-2.69801,43.40831],[-2.69772,43.4077],[-2.69729,43.40846],[-2.69629,43.40713],[-2.69693,43.40656],[-2.69602,43.40577],[-2.69607,43.40545],[-2.6968,43.40567],[-2.69666,43.405],[-2.69896,43.40518],[-2.69939,43.4042],[-2.69587,43.40305],[-2.69584,43.4023],[-2.69399,43.39988],[-2.69478,43.39878],[-2.69358,43.39728],[-2.6922,43.39766],[-2.69189,43.3968],[-2.69127,43.39656],[-2.68875,43.39741],[-2.68779,43.39819],[-2.68564,43.39828],[-2.68566,43.40017],[-2.68491,43.40173],[-2.68493,43.40214],[-2.68568,43.40217],[-2.68472,43.40326],[-2.68462,43.40455],[-2.6837,43.40514],[-2.68344,43.40609],[-2.68161,43.40739],[-2.6802,43.40901],[-2.68009,43.40967],[-2.67944,43.4099],[-2.67892,43.4107],[-2.67896,43.41175],[-2.67797,43.4122],[-2.67605,43.41205],[-2.67555,43.41257],[-2.67385,43.41228],[-2.6739,43.41275],[-2.67315,43.4124],[-2.67293,43.41277],[-2.67248,43.41231],[-2.67151,43.41299],[-2.67058,43.41242],[-2.67028,43.41298],[-2.66979,43.41295],[-2.66936,43.41226],[-2.66847,43.41213],[-2.66839,43.41258],[-2.66787,43.4126],[-2.66628,43.41158],[-2.66557,43.41186],[-2.66454,43.41098],[-2.66446,43.41132],[-2.66331,43.40984],[-2.66199,43.40922],[-2.65694,43.40927],[-2.65505,43.41001],[-2.65611,43.41172],[-2.65488,43.41058],[-2.65509,43.41133],[-2.65475,43.41098],[-2.65455,43.41124],[-2.65492,43.41282],[-2.65327,43.41123],[-2.65356,43.41084],[-2.65277,43.41115],[-2.65245,43.4109],[-2.6513,43.41141],[-2.65132,43.41225],[-2.65059,43.41223],[-2.64971,43.41356],[-2.64995,43.4139],[-2.64931,43.41508],[-2.64864,43.41552],[-2.64673,43.41539],[-2.64574,43.41592],[-2.63777,43.41309],[-2.63638,43.41182],[-2.63605,43.41088],[-2.63621,43.40971],[-2.63695,43.40816],[-2.63634,43.40647],[-2.63792,43.40494],[-2.63656,43.40416],[-2.63776,43.4047],[-2.63754,43.40401],[-2.63809,43.40458],[-2.6383,43.40353],[-2.63774,43.40402],[-2.63815,43.40336],[-2.638,43.40286],[-2.63724,43.40262],[-2.63707,43.40399],[-2.63715,43.40257],[-2.63727,43.40233],[-2.63596,43.4023],[-2.63234,43.3997],[-2.63023,43.39704],[-2.62792,43.39499],[-2.6258,43.3943],[-2.62173,43.39414],[-2.61961,43.39216],[-2.61742,43.39129],[-2.61648,43.39176],[-2.61538,43.39121],[-2.61491,43.39136],[-2.61479,43.39202],[-2.61308,43.39191],[-2.61315,43.3925],[-2.61284,43.39257],[-2.61174,43.3921],[-2.60896,43.39214],[-2.60877,43.39258],[-2.60554,43.39289],[-2.6058,43.39315],[-2.60442,43.39342],[-2.60367,43.39425],[-2.60153,43.39456],[-2.60115,43.39283],[-2.59867,43.3917],[-2.59773,43.39047],[-2.59707,43.39024],[-2.59579,43.39069],[-2.59307,43.39074],[-2.59154,43.38919],[-2.59132,43.38818],[-2.59062,43.38761],[-2.5881,43.38725],[-2.58629,43.38788],[-2.58502,43.38901],[-2.5845,43.38848],[-2.5841,43.38866],[-2.58283,43.388],[-2.58245,43.38749],[-2.58339,43.38683],[-2.58304,43.38561],[-2.58362,43.38565],[-2.58375,43.38475],[-2.58432,43.38474],[-2.58414,43.38397],[-2.58452,43.38361],[-2.58419,43.38254],[-2.58373,43.38223],[-2.58342,43.38421],[-2.58325,43.38384],[-2.58292,43.38462],[-2.58347,43.38433],[-2.58177,43.38607],[-2.58066,43.38654],[-2.57799,43.38675],[-2.5759,43.38851],[-2.57426,43.38928],[-2.5727,43.38947],[-2.57153,43.39013],[-2.57025,43.3899],[-2.56972,43.3902],[-2.56894,43.38975],[-2.56832,43.39019],[-2.56847,43.38985],[-2.56692,43.39003],[-2.5665,43.39065],[-2.56387,43.3904],[-2.56273,43.39096],[-2.56255,43.39044],[-2.56178,43.39039],[-2.56171,43.38986],[-2.55963,43.38888],[-2.55952,43.38843],[-2.55859,43.38791],[-2.55835,43.38457],[-2.55542,43.38234],[-2.55407,43.38217],[-2.55336,43.38168],[-2.55349,43.38116],[-2.55247,43.37993],[-2.5535,43.379],[-2.55265,43.37849],[-2.55168,43.37877],[-2.55225,43.37821],[-2.55159,43.37814],[-2.55221,43.37755],[-2.55183,43.37738],[-2.55198,43.37569],[-2.55137,43.37558],[-2.55176,43.37515],[-2.54945,43.37384],[-2.54834,43.3741],[-2.54783,43.37356],[-2.54667,43.37388],[-2.54624,43.37333],[-2.54374,43.3727],[-2.54063,43.3738],[-2.54077,43.37457],[-2.54008,43.37436],[-2.53906,43.37491],[-2.53739,43.37521],[-2.5367,43.37496],[-2.53545,43.37542],[-2.53453,43.37607],[-2.53438,43.37678],[-2.53349,43.37728],[-2.53322,43.37711],[-2.53342,43.37665],[-2.53392,43.37654],[-2.53341,43.37576],[-2.53218,43.37565],[-2.53138,43.37637],[-2.53083,43.37634],[-2.53001,43.37612],[-2.52946,43.37522],[-2.52853,43.37484],[-2.52664,43.37616],[-2.52483,43.37607],[-2.52474,43.37537],[-2.52373,43.37575],[-2.52328,43.37537],[-2.52025,43.37499],[-2.51469,43.37597],[-2.5141,43.37687],[-2.51262,43.37726],[-2.51095,43.37702],[-2.50992,43.37741],[-2.50879,43.37638],[-2.50868,43.37526],[-2.50799,43.37541],[-2.50685,43.3749],[-2.50633,43.37385],[-2.50656,43.37373],[-2.50593,43.37312],[-2.50611,43.37284],[-2.50565,43.37297],[-2.50543,43.37209],[-2.50371,43.37048],[-2.50397,43.37007],[-2.50346,43.3698],[-2.50398,43.36865],[-2.50377,43.36826],[-2.50331,43.3684],[-2.50305,43.36711],[-2.50169,43.3667],[-2.50011,43.36742],[-2.49961,43.36687],[-2.49881,43.36673],[-2.49936,43.36659],[-2.49997,43.36494],[-2.50002,43.36572],[-2.50155,43.36553],[-2.50259,43.36423],[-2.5018,43.36374],[-2.50059,43.36485],[-2.50172,43.36369],[-2.49825,43.36209],[-2.49902,43.36046],[-2.49864,43.36039],[-2.49749,43.36192],[-2.49797,43.36318],[-2.49728,43.36352],[-2.49202,43.36229],[-2.49125,43.36279],[-2.491,43.36391],[-2.49016,43.36457],[-2.48925,43.36432],[-2.48981,43.36415],[-2.48917,43.36372],[-2.48756,43.36329],[-2.48725,43.3617],[-2.48516,43.35924],[-2.48549,43.35872],[-2.485,43.35845],[-2.48503,43.35777],[-2.48382,43.35715],[-2.48365,43.35657],[-2.482,43.35561],[-2.47991,43.35567],[-2.47932,43.35624],[-2.4787,43.35613],[-2.47903,43.35562],[-2.47807,43.35492],[-2.47711,43.353],[-2.47608,43.35247],[-2.47541,43.35109],[-2.47215,43.35085],[-2.47034,43.34731],[-2.46787,43.34544],[-2.4676,43.34419],[-2.46643,43.3435],[-2.46683,43.34348],[-2.46475,43.34107],[-2.4646,43.3402],[-2.46377,43.33916],[-2.46392,43.33878],[-2.46177,43.33835],[-2.46141,43.33752],[-2.46182,43.33715],[-2.46099,43.33717],[-2.461,43.33651],[-2.45969,43.33578],[-2.45996,43.33545],[-2.45729,43.33584],[-2.45703,43.33665],[-2.45566,43.33702],[-2.45536,43.33665],[-2.45504,43.33684],[-2.45513,43.33648],[-2.45464,43.33681],[-2.45438,43.33631],[-2.45366,43.33617],[-2.45342,43.33662],[-2.45239,43.33563],[-2.45103,43.33547],[-2.45067,43.33476],[-2.44963,43.33457],[-2.44899,43.33492],[-2.44818,43.33463],[-2.44792,43.33408],[-2.44758,43.33431],[-2.44757,43.334],[-2.44714,43.33421],[-2.44649,43.33364],[-2.44565,43.33355],[-2.44547,43.33314],[-2.44285,43.33294],[-2.44191,43.33252],[-2.4393,43.33278],[-2.43895,43.33422],[-2.43841,43.3339],[-2.43617,43.33429],[-2.43549,43.33374],[-2.43588,43.33419],[-2.43572,43.33446],[-2.43511,43.33391],[-2.43478,43.33416],[-2.43473,43.33367],[-2.43352,43.33348],[-2.4325,43.33396],[-2.43191,43.33303],[-2.43138,43.33331],[-2.43036,43.33257],[-2.42946,43.33278],[-2.42766,43.33167],[-2.4224,43.32988],[-2.42057,43.32873],[-2.42258,43.32902],[-2.41963,43.32781],[-2.42005,43.32719],[-2.41744,43.32545],[-2.41544,43.32577],[-2.41731,43.32515],[-2.41952,43.32565],[-2.41993,43.32505],[-2.4199,43.32594],[-2.41884,43.32572],[-2.41866,43.32609],[-2.42087,43.32699],[-2.42253,43.32536],[-2.42271,43.3242],[-2.42221,43.32412],[-2.42196,43.32496],[-2.42152,43.32489],[-2.42185,43.32359],[-2.42077,43.32328],[-2.4206,43.32464],[-2.4203,43.32471],[-2.42025,43.32376],[-2.42092,43.32252],[-2.42084,43.32183],[-2.41961,43.32091],[-2.42002,43.32014],[-2.42282,43.32015],[-2.42595,43.31876],[-2.42859,43.32066],[-2.43031,43.32101],[-2.43337,43.31897],[-2.43494,43.31956],[-2.43521,43.31933],[-2.43446,43.31871],[-2.43204,43.31914],[-2.43035,43.32056],[-2.42959,43.32074],[-2.42875,43.32053],[-2.42626,43.31848],[-2.42458,43.31877],[-2.42235,43.31992],[-2.42056,43.3198],[-2.42146,43.31956],[-2.42056,43.31953],[-2.41919,43.32056],[-2.42019,43.32208],[-2.41946,43.32391],[-2.41929,43.32414],[-2.4183,43.32484],[-2.41941,43.32388],[-2.41833,43.32246],[-2.41467,43.32142],[-2.41194,43.32116],[-2.41036,43.32205],[-2.4101,43.32302],[-2.4112,43.32309],[-2.41173,43.32417],[-2.41147,43.32426],[-2.41093,43.32377],[-2.41022,43.32399],[-2.40916,43.32265],[-2.40644,43.32256],[-2.40533,43.32195],[-2.40036,43.32164],[-2.39809,43.32026],[-2.39499,43.31984],[-2.38793,43.31575],[-2.3831,43.31399],[-2.38233,43.31273],[-2.38066,43.31221],[-2.38101,43.31173],[-2.38049,43.31128],[-2.37966,43.31105],[-2.37921,43.31184],[-2.37961,43.31244],[-2.37771,43.31281],[-2.37654,43.31249],[-2.37543,43.31162],[-2.37576,43.31135],[-2.37712,43.31212],[-2.37841,43.3122],[-2.37842,43.31178],[-2.38025,43.3101],[-2.37994,43.30986],[-2.38122,43.31032],[-2.38213,43.30907],[-2.38109,43.30877],[-2.38105,43.30865],[-2.38218,43.30901],[-2.38347,43.30839],[-2.38366,43.30772],[-2.38266,43.30841],[-2.38396,43.30725],[-2.38352,43.30667],[-2.38058,43.30801],[-2.38074,43.3086],[-2.38045,43.30809],[-2.37967,43.3082],[-2.37977,43.3079],[-2.37592,43.30882],[-2.37548,43.30871],[-2.3757,43.30835],[-2.37528,43.30863],[-2.37439,43.30818],[-2.37316,43.30961],[-2.37239,43.30979],[-2.37295,43.30933],[-2.37095,43.30961],[-2.37104,43.30935],[-2.37019,43.30927],[-2.37109,43.30813],[-2.37097,43.30779],[-2.3672,43.30569],[-2.36502,43.30531],[-2.36404,43.30567],[-2.36433,43.30594],[-2.36405,43.30613],[-2.35761,43.30369],[-2.35689,43.30306],[-2.35586,43.30302],[-2.3572,43.30264],[-2.35732,43.30107],[-2.35561,43.30048],[-2.35535,43.30125],[-2.35574,43.29967],[-2.35499,43.29959],[-2.35432,43.30151],[-2.35387,43.30163],[-2.35488,43.29874],[-2.35255,43.2982],[-2.35097,43.29829],[-2.35078,43.29874],[-2.34663,43.2996],[-2.34591,43.30003],[-2.34575,43.30336],[-2.34291,43.30341],[-2.34179,43.30252],[-2.34093,43.30252],[-2.34076,43.30321],[-2.33987,43.30296],[-2.33906,43.30126],[-2.33836,43.30095],[-2.33746,43.30095],[-2.33718,43.30134],[-2.33601,43.30087],[-2.33548,43.30109],[-2.33033,43.29914],[-2.32686,43.29716],[-2.32372,43.2966],[-2.32061,43.29705],[-2.3202,43.29849],[-2.31959,43.29833],[-2.31869,43.29692],[-2.31744,43.29644],[-2.31677,43.29658],[-2.31659,43.29752],[-2.31559,43.29769],[-2.31386,43.2967],[-2.31267,43.29677],[-2.3107,43.2977],[-2.31073,43.29847],[-2.31143,43.29901],[-2.31041,43.29898],[-2.30911,43.29811],[-2.30709,43.2982],[-2.30394,43.29687],[-2.30378,43.29827],[-2.3019,43.29704],[-2.29947,43.29634],[-2.29241,43.29539],[-2.29154,43.29576],[-2.28502,43.29478],[-2.2791,43.2957],[-2.2737,43.29767],[-2.2709,43.29828],[-2.27041,43.29887],[-2.2708,43.29897],[-2.27034,43.29894],[-2.27093,43.29912],[-2.26992,43.299],[-2.2706,43.29927],[-2.26973,43.2991],[-2.27086,43.29946],[-2.26899,43.29924],[-2.27078,43.29997],[-2.2677,43.29935],[-2.26798,43.29978],[-2.26913,43.30006],[-2.26961,43.30027],[-2.26815,43.29995],[-2.26947,43.30029],[-2.26961,43.30043],[-2.26789,43.3],[-2.26871,43.30039],[-2.26727,43.30047],[-2.26208,43.29925],[-2.26157,43.29969],[-2.26409,43.30037],[-2.26121,43.30006],[-2.26028,43.30121],[-2.26235,43.3018],[-2.26018,43.30152],[-2.26015,43.30213],[-2.26084,43.30229],[-2.26014,43.30216],[-2.26097,43.30268],[-2.2604,43.30284],[-2.26064,43.30346],[-2.25979,43.30342],[-2.26051,43.30382],[-2.2588,43.30327],[-2.25775,43.3038],[-2.25148,43.30262],[-2.2511,43.30287],[-2.25155,43.3031],[-2.25112,43.30308],[-2.25173,43.30347],[-2.24908,43.30309],[-2.24805,43.30496],[-2.24614,43.30603],[-2.24602,43.30553],[-2.24763,43.30479],[-2.24879,43.30287],[-2.25401,43.29918],[-2.25655,43.29628],[-2.25505,43.29475],[-2.25278,43.29406],[-2.24725,43.29332],[-2.2461,43.29266],[-2.24529,43.29161],[-2.24497,43.28908],[-2.24556,43.2874],[-2.24728,43.28632],[-2.24889,43.28654],[-2.25056,43.285],[-2.25325,43.28391],[-2.25515,43.28191],[-2.25548,43.28094],[-2.25511,43.27983],[-2.25183,43.27868],[-2.25158,43.27914],[-2.25484,43.2804],[-2.25469,43.28192],[-2.25405,43.28255],[-2.25414,43.28223],[-2.25381,43.28231],[-2.25399,43.28259],[-2.2532,43.28317],[-2.24975,43.28477],[-2.24489,43.2859],[-2.2438,43.28819],[-2.24404,43.29215],[-2.24617,43.29367],[-2.24749,43.29413],[-2.25216,43.29516],[-2.25276,43.29486],[-2.25481,43.29618],[-2.25463,43.29685],[-2.25412,43.29794],[-2.25363,43.29845],[-2.25439,43.29695],[-2.25356,43.29616],[-2.25241,43.29695],[-2.2515,43.29632],[-2.25051,43.29705],[-2.2528,43.29861],[-2.25275,43.29873],[-2.24974,43.29677],[-2.24883,43.29737],[-2.25051,43.2977],[-2.25061,43.29823],[-2.24988,43.29866],[-2.24992,43.29903],[-2.2514,43.29972],[-2.25302,43.29925],[-2.24839,43.30247],[-2.2471,43.30454],[-2.2477,43.30317],[-2.24543,43.30222],[-2.24453,43.30288],[-2.24528,43.30368],[-2.2441,43.3033],[-2.24102,43.30349],[-2.23918,43.30462],[-2.23902,43.30503],[-2.23978,43.30676],[-2.23936,43.30838],[-2.24088,43.30914],[-2.23854,43.30819],[-2.23805,43.30865],[-2.23895,43.30912],[-2.23796,43.30866],[-2.23556,43.30875],[-2.23663,43.30946],[-2.23548,43.30877],[-2.23439,43.30901],[-2.23514,43.30946],[-2.23431,43.30902],[-2.23329,43.30913],[-2.22827,43.311],[-2.22461,43.31048],[-2.22326,43.31072],[-2.22299,43.31031],[-2.22039,43.30935],[-2.21552,43.30892],[-2.21454,43.30723],[-2.21198,43.30728],[-2.21183,43.30676],[-2.21033,43.30608],[-2.20919,43.30631],[-2.20705,43.30398],[-2.20656,43.30392],[-2.20543,43.3044],[-2.20565,43.30511],[-2.20516,43.30599],[-2.20458,43.30559],[-2.20499,43.30622],[-2.20452,43.30565],[-2.20421,43.30601],[-2.2047,43.30674],[-2.20414,43.30609],[-2.20449,43.30684],[-2.204,43.30624],[-2.20417,43.30683],[-2.20375,43.30649],[-2.20392,43.30691],[-2.20364,43.30662],[-2.20337,43.30687],[-2.20379,43.30826],[-2.20301,43.30969],[-2.20337,43.31066],[-2.20292,43.31008],[-2.20237,43.31038],[-2.20262,43.31179],[-2.2022,43.31142],[-2.20086,43.31169],[-2.19995,43.31063],[-2.20009,43.31027],[-2.19875,43.31001],[-2.19945,43.30964],[-2.19886,43.30923],[-2.19981,43.30696],[-2.19653,43.30559],[-2.19816,43.30388],[-2.19747,43.30542],[-2.19999,43.30634],[-2.20081,43.30524],[-2.20091,43.30628],[-2.2004,43.3067],[-2.20146,43.30671],[-2.20276,43.30494],[-2.20239,43.30454],[-2.20134,43.30517],[-2.20105,43.30489],[-2.20164,43.30452],[-2.20135,43.30388],[-2.20044,43.3034],[-2.19944,43.30412],[-2.19907,43.30396],[-2.20026,43.3032],[-2.20155,43.30359],[-2.20193,43.30336],[-2.20233,43.30248],[-2.20203,43.30104],[-2.19737,43.29896],[-2.19347,43.29961],[-2.19295,43.29895],[-2.19243,43.29991],[-2.19268,43.2989],[-2.19185,43.29871],[-2.1919,43.29798],[-2.1916,43.29823],[-2.19188,43.29783],[-2.19146,43.29809],[-2.19228,43.29676],[-2.1919,43.29625],[-2.19141,43.29671],[-2.19191,43.29557],[-2.1908,43.29553],[-2.19111,43.29506],[-2.19093,43.29392],[-2.19074,43.29367],[-2.19052,43.29404],[-2.19079,43.2935],[-2.19048,43.2937],[-2.19068,43.29331],[-2.19039,43.29312],[-2.1901,43.29338],[-2.18991,43.29238],[-2.18896,43.29235],[-2.18758,43.29329],[-2.18779,43.29278],[-2.18641,43.29284],[-2.18381,43.29465],[-2.18348,43.2941],[-2.18141,43.2931],[-2.18078,43.29237],[-2.18097,43.29215],[-2.17889,43.29145],[-2.1789,43.29067],[-2.17851,43.29028],[-2.17873,43.2885],[-2.17817,43.28758],[-2.17101,43.28754],[-2.15418,43.29049],[-2.15325,43.29104],[-2.15364,43.29145],[-2.15262,43.2933],[-2.15123,43.2939],[-2.14974,43.29368],[-2.14965,43.2942],[-2.14909,43.29431],[-2.14618,43.29328],[-2.14483,43.29235],[-2.14366,43.2924],[-2.14368,43.29282],[-2.14231,43.29342],[-2.13423,43.2913],[-2.13351,43.29287],[-2.13209,43.29352],[-2.13332,43.29214],[-2.13299,43.29089],[-2.13332,43.2907],[-2.13281,43.28988],[-2.13223,43.29021],[-2.13,43.28773],[-2.13029,43.28732],[-2.12955,43.28561],[-2.13135,43.28517],[-2.13116,43.28399],[-2.13065,43.28367],[-2.13151,43.28337],[-2.13271,43.28201],[-2.13358,43.27762],[-2.1318,43.27515],[-2.131,43.275],[-2.13078,43.27454],[-2.12594,43.27481],[-2.1259,43.27572],[-2.12775,43.27553],[-2.12973,43.27597],[-2.13195,43.27816],[-2.13161,43.27963],[-2.12914,43.28324],[-2.1285,43.28385],[-2.12851,43.2832],[-2.12746,43.283],[-2.12695,43.2847],[-2.1271,43.28557],[-2.12748,43.28564],[-2.1284,43.28418],[-2.1278,43.28538],[-2.12796,43.28674],[-2.13239,43.29165],[-2.12942,43.28896],[-2.12733,43.28934],[-2.12699,43.28949],[-2.12732,43.29032],[-2.12622,43.29064],[-2.12475,43.29189],[-2.12382,43.2936],[-2.12332,43.29356],[-2.12298,43.29407],[-2.12254,43.29364],[-2.12118,43.29362],[-2.11956,43.29601],[-2.11699,43.29593],[-2.11567,43.29648],[-2.11299,43.29897],[-2.11298,43.29937],[-2.11194,43.29989],[-2.11012,43.29978],[-2.10901,43.30118],[-2.1074,43.30171],[-2.10462,43.30108],[-2.10272,43.30308],[-2.10189,43.30337],[-2.1003,43.30321],[-2.09974,43.30369],[-2.097,43.30417],[-2.09626,43.30397],[-2.09044,43.30633],[-2.08945,43.30607],[-2.08294,43.30791],[-2.07858,43.3086],[-2.07777,43.30807],[-2.07626,43.30776],[-2.07581,43.30812],[-2.07462,43.3074],[-2.0738,43.30741],[-2.07207,43.30807],[-2.07074,43.31079],[-2.06894,43.31125],[-2.06698,43.31118],[-2.06643,43.3119],[-2.06562,43.31213],[-2.06448,43.31217],[-2.06238,43.31116],[-2.06104,43.31162],[-2.06052,43.31263],[-2.05932,43.31247],[-2.05867,43.31281],[-2.05638,43.3123],[-2.04995,43.3134],[-2.04724,43.31435],[-2.04596,43.31542],[-2.0456,43.3152],[-2.04529,43.31708],[-2.04215,43.31745],[-2.03879,43.31704],[-2.03769,43.31746],[-2.03661,43.31892],[-2.03326,43.31974],[-2.03039,43.32102],[-2.02772,43.32009],[-2.02675,43.32072],[-2.02519,43.32024],[-2.02252,43.32236],[-2.02087,43.32139],[-2.0201,43.32132],[-2.0195,43.32194],[-2.01668,43.32156],[-2.01537,43.32096],[-2.01563,43.32087],[-2.01547,43.32063],[-2.01353,43.32106],[-2.01232,43.32216],[-2.01279,43.32276],[-2.01274,43.32356],[-2.00958,43.32425],[-2.00834,43.32427],[-2.00511,43.32166],[-2.0047,43.31992],[-2.00507,43.31828],[-2.00396,43.31774],[-1.99561,43.31508],[-1.99267,43.31505],[-1.99013,43.31553],[-1.98807,43.3166],[-1.98632,43.31817],[-1.98582,43.31991],[-1.98678,43.32156],[-1.98994,43.3225],[-1.9872,43.32209],[-1.98755,43.32286],[-1.98904,43.32258],[-1.98965,43.32284],[-1.98784,43.32291],[-1.9882,43.32351],[-1.99097,43.32276],[-1.99014,43.32241],[-1.99044,43.32231],[-1.99201,43.3226],[-1.99326,43.32345],[-1.99297,43.32353],[-1.99398,43.32467],[-1.99287,43.32515],[-1.99182,43.3267],[-1.98857,43.32752],[-1.98819,43.32705],[-1.98392,43.32596],[-1.98264,43.32602],[-1.98069,43.3234],[-1.97959,43.32377],[-1.98132,43.32662],[-1.98109,43.32802],[-1.98039,43.32876],[-1.98002,43.32859],[-1.98091,43.32745],[-1.9808,43.32648],[-1.97853,43.32584],[-1.97369,43.32671],[-1.97162,43.3281],[-1.97222,43.32924],[-1.97193,43.33042],[-1.97227,43.33056],[-1.97168,43.3319],[-1.97201,43.33218],[-1.97148,43.33208],[-1.97168,43.33256],[-1.97129,43.33239],[-1.97304,43.33556],[-1.97214,43.33558],[-1.97049,43.33456],[-1.96808,43.33381],[-1.96745,43.33421],[-1.96735,43.33536],[-1.96655,43.33531],[-1.96679,43.33586],[-1.96521,43.33624],[-1.96349,43.33592],[-1.96378,43.33628],[-1.96303,43.33647],[-1.96316,43.33671],[-1.96246,43.33645],[-1.96241,43.33815],[-1.95568,43.33566],[-1.95543,43.33622],[-1.95377,43.33558],[-1.95387,43.33617],[-1.95234,43.33565],[-1.95207,43.33517],[-1.94993,43.3347],[-1.95041,43.33465],[-1.95009,43.33418],[-1.95044,43.33391],[-1.95003,43.33349],[-1.95027,43.33258],[-1.94902,43.3325],[-1.94857,43.33198],[-1.94751,43.33177],[-1.94569,43.33248],[-1.94517,43.33309],[-1.94555,43.33327],[-1.94499,43.33349],[-1.94524,43.33409],[-1.94279,43.33448],[-1.94275,43.3348],[-1.94217,43.33483],[-1.94254,43.33502],[-1.94098,43.3351],[-1.94115,43.3355],[-1.9391,43.33574],[-1.93944,43.33558],[-1.93745,43.3351],[-1.93333,43.33575],[-1.93101,43.33557],[-1.93167,43.33538],[-1.93119,43.33457],[-1.93169,43.33382],[-1.93115,43.33377],[-1.93111,43.33301],[-1.92981,43.3327],[-1.92936,43.332],[-1.92775,43.33177],[-1.92627,43.332],[-1.92624,43.33252],[-1.92547,43.331],[-1.92579,43.32972],[-1.92501,43.32965],[-1.92521,43.32926],[-1.92315,43.32835],[-1.92268,43.32704],[-1.92157,43.32641],[-1.92178,43.32551],[-1.92263,43.32506],[-1.92481,43.32481],[-1.92572,43.32297],[-1.92728,43.32261],[-1.93196,43.32281],[-1.93184,43.32205],[-1.92702,43.32175],[-1.92426,43.32205],[-1.92323,43.3232],[-1.9136,43.31901],[-1.90975,43.31922],[-1.9078,43.32149],[-1.9061,43.3222],[-1.90592,43.32195],[-1.90452,43.32254],[-1.90384,43.32243],[-1.9037,43.32177],[-1.90563,43.32022],[-1.90579,43.31913],[-1.90549,43.3191],[-1.90466,43.32068],[-1.90327,43.32156],[-1.90266,43.32152],[-1.90187,43.32275],[-1.90323,43.32369],[-1.91027,43.32325],[-1.91127,43.32276],[-1.91053,43.32218],[-1.90975,43.32224],[-1.91016,43.32218],[-1.91012,43.32169],[-1.90967,43.32165],[-1.91047,43.3216],[-1.91038,43.32068],[-1.91156,43.32061],[-1.91162,43.32113],[-1.91197,43.32078],[-1.91201,43.32142],[-1.91261,43.3214],[-1.91259,43.32082],[-1.91645,43.32314],[-1.91625,43.32333],[-1.91717,43.3239],[-1.91701,43.32416],[-1.91985,43.32553],[-1.91992,43.32688],[-1.92138,43.32788],[-1.92195,43.32912],[-1.9236,43.33044],[-1.92339,43.331],[-1.92374,43.33195],[-1.92344,43.33219],[-1.92398,43.33275],[-1.92274,43.33312],[-1.92298,43.33344],[-1.92458,43.33365],[-1.92679,43.3351],[-1.92692,43.33574],[-1.92759,43.33565],[-1.92807,43.33576],[-1.91731,43.3366],[-1.91276,43.33867],[-1.91111,43.33858],[-1.91003,43.3397],[-1.90917,43.33979],[-1.90938,43.34033],[-1.90301,43.34139],[-1.89951,43.34289],[-1.89961,43.34325],[-1.90017,43.34316],[-1.89991,43.34336],[-1.89748,43.344],[-1.89651,43.34387],[-1.89534,43.34502],[-1.89573,43.34524],[-1.89504,43.34548],[-1.89524,43.3451],[-1.89352,43.34512],[-1.89389,43.34545],[-1.89165,43.3462],[-1.88839,43.34802],[-1.8878,43.34797],[-1.88703,43.3486],[-1.88761,43.34877],[-1.88694,43.34906],[-1.88709,43.34881],[-1.88507,43.34957],[-1.88321,43.34953],[-1.88325,43.35018],[-1.88246,43.35093],[-1.88294,43.35104],[-1.88044,43.35271],[-1.87801,43.35651],[-1.87813,43.35687],[-1.87686,43.35902],[-1.87684,43.36003],[-1.87617,43.3606],[-1.87629,43.36101],[-1.87579,43.36105],[-1.87516,43.36319],[-1.87371,43.36316],[-1.87168,43.36429],[-1.8719,43.36512],[-1.87119,43.368],[-1.87041,43.36842],[-1.87097,43.3686],[-1.87088,43.36914],[-1.8689,43.3691],[-1.86786,43.36968],[-1.86783,43.37035],[-1.8673,43.37045],[-1.86735,43.37078],[-1.86641,43.37069],[-1.86623,43.37155],[-1.86531,43.37171],[-1.86493,43.37244],[-1.86475,43.37178],[-1.86376,43.37255],[-1.86357,43.37201],[-1.86332,43.37243],[-1.86344,43.37181],[-1.86272,43.37159],[-1.86162,43.36995],[-1.8601,43.3725],[-1.85999,43.37395],[-1.85944,43.37399],[-1.8592,43.37466],[-1.85864,43.37443],[-1.8584,43.37516],[-1.85717,43.37571],[-1.85713,43.37491],[-1.85683,43.37581],[-1.85663,43.37505],[-1.85581,43.37473],[-1.8556,43.37521],[-1.85486,43.37447],[-1.85434,43.37454],[-1.85383,43.37558],[-1.85353,43.37525],[-1.85195,43.37727],[-1.8508,43.37769],[-1.84886,43.37972],[-1.8489,43.37802],[-1.84852,43.37765],[-1.84753,43.37822],[-1.84727,43.3778],[-1.84695,43.37794],[-1.84687,43.37748],[-1.84621,43.3774],[-1.84592,43.37623],[-1.84533,43.37608],[-1.84509,43.37704],[-1.84383,43.37761],[-1.84288,43.37751],[-1.84268,43.37809],[-1.84111,43.37851],[-1.84127,43.379],[-1.84201,43.37933],[-1.84186,43.37962],[-1.84109,43.37936],[-1.84054,43.38001],[-1.84114,43.37992],[-1.83997,43.38111],[-1.83928,43.38092],[-1.83736,43.38227],[-1.83739,43.38144],[-1.83634,43.3818],[-1.83526,43.38286],[-1.83384,43.38306],[-1.83393,43.38361],[-1.83331,43.38349],[-1.83181,43.38412],[-1.83151,43.38376],[-1.83105,43.38401],[-1.83144,43.38368],[-1.83099,43.38347],[-1.83014,43.38406],[-1.82829,43.38404],[-1.82693,43.38507],[-1.82703,43.38474],[-1.82646,43.38496],[-1.82606,43.38439],[-1.82568,43.38461],[-1.82585,43.38426],[-1.82483,43.38423],[-1.82389,43.38544],[-1.82332,43.38519],[-1.82331,43.38481],[-1.82228,43.38558],[-1.82252,43.38489],[-1.82175,43.38489],[-1.82144,43.38441],[-1.82209,43.38318],[-1.82087,43.38412],[-1.82055,43.38505],[-1.81815,43.38621],[-1.81441,43.38635],[-1.81471,43.38647],[-1.81466,43.38725],[-1.81391,43.38783],[-1.81258,43.38769],[-1.80947,43.38856],[-1.80835,43.38813],[-1.80558,43.38932],[-1.80583,43.38858],[-1.80534,43.38792],[-1.80408,43.38891],[-1.80428,43.38846],[-1.80309,43.38828],[-1.80282,43.38911],[-1.80146,43.39],[-1.80169,43.39059],[-1.80026,43.3909],[-1.79775,43.39248],[-1.79688,43.39251],[-1.79661,43.39296],[-1.79488,43.39336],[-1.79438,43.39387],[-1.79102,43.39358],[-1.7916,43.39322],[-1.79065,43.39343],[-1.79122,43.39269],[-1.78845,43.3931],[-1.79046,43.39231],[-1.79111,43.39165],[-1.79068,43.39088],[-1.78938,43.39123],[-1.78919,43.39094],[-1.78951,43.3908],[-1.78822,43.39086],[-1.78977,43.38888],[-1.78947,43.38753],[-1.78786,43.38615],[-1.78932,43.38546],[-1.78847,43.3864],[-1.79001,43.38745],[-1.78971,43.38749],[-1.78963,43.38814],[-1.79039,43.38861],[-1.79096,43.38779],[-1.79027,43.38759],[-1.79263,43.38593],[-1.79102,43.38488],[-1.79046,43.38532],[-1.78999,43.38521],[-1.79117,43.38435],[-1.79337,43.38553],[-1.79636,43.38306],[-1.79589,43.38177],[-1.79462,43.38014],[-1.79209,43.37862],[-1.79094,43.37837],[-1.78908,43.38056],[-1.78877,43.38046],[-1.79191,43.3764],[-1.796,43.37801],[-1.79659,43.37717],[-1.79609,43.37607],[-1.79346,43.37507],[-1.7926,43.37622],[-1.79244,43.3756],[-1.79351,43.37279],[-1.79264,43.36945],[-1.79222,43.3695],[-1.79257,43.36911],[-1.79127,43.3687],[-1.79212,43.36839],[-1.79165,43.36834],[-1.79149,43.36774],[-1.79191,43.36745],[-1.789,43.36411],[-1.78545,43.36296],[-1.78805,43.36042],[-1.78909,43.35991],[-1.78983,43.35993],[-1.79038,43.36057],[-1.79039,43.35831],[-1.78976,43.35844],[-1.78497,43.36282],[-1.78355,43.36282],[-1.78305,43.36234],[-1.79291,43.35329],[-1.79309,43.35172],[-1.79373,43.35102],[-1.7964,43.35018],[-1.79931,43.35064],[-1.79731,43.34967],[-1.79798,43.34911],[-1.79742,43.34896],[-1.7928,43.35003],[-1.79039,43.34904],[-1.78781,43.35044],[-1.78665,43.35013],[-1.78529,43.34906],[-1.78433,43.34981],[-1.78602,43.35123],[-1.78608,43.35288],[-1.78419,43.35593],[-1.78017,43.35885],[-1.77817,43.35833],[-1.7778,43.35919],[-1.77845,43.35947],[-1.7778,43.35926],[-1.77588,43.36102],[-1.77371,43.36165],[-1.77286,43.36333],[-1.77031,43.36483],[-1.77019,43.36538],[-1.77247,43.36882],[-1.77495,43.37038],[-1.7764,43.37035],[-1.7768,43.36943],[-1.77638,43.3686],[-1.77574,43.3686],[-1.78302,43.3674],[-1.78419,43.36756],[-1.78388,43.36766],[-1.78392,43.36841],[-1.78162,43.3688],[-1.78175,43.36919],[-1.78111,43.36942],[-1.7814,43.37026],[-1.78211,43.37015],[-1.78277,43.37065],[-1.78484,43.37009],[-1.78762,43.37003],[-1.78621,43.36823],[-1.7844,43.36807],[-1.78568,43.36782],[-1.78691,43.36854],[-1.78915,43.37307],[-1.78793,43.37712],[-1.78704,43.37796],[-1.78774,43.37668],[-1.78718,43.37593],[-1.78598,43.3755],[-1.77788,43.37468],[-1.77054,43.37488],[-1.76551,43.37581],[-1.7562,43.37953],[-1.75633,43.38045],[-1.75554,43.38103],[-1.7562,43.38159],[-1.75469,43.38097],[-1.75411,43.38109],[-1.75396,43.3814],[-1.75494,43.38238],[-1.75416,43.38322],[-1.75428,43.38352],[-1.75335,43.38361],[-1.75223,43.38479],[-1.75161,43.38492],[-1.75128,43.38465],[-1.75074,43.38495],[-1.7508,43.38452],[-1.74926,43.38407],[-1.74974,43.38282],[-1.74956,43.38189],[-1.74829,43.38118],[-1.74618,43.38124],[-1.74534,43.38196],[-1.7446,43.38067],[-1.74125,43.3799],[-1.73967,43.38017],[-1.7367,43.38149],[-1.73396,43.38137],[-1.73316,43.38073],[-1.73275,43.38095],[-1.73305,43.38189],[-1.73262,43.3823],[-1.73096,43.38273],[-1.72965,43.38239],[-1.72796,43.38391],[-1.72666,43.38396],[-1.72546,43.38497],[-1.71117,43.38819],[-1.7092,43.38971],[-1.70287,43.39128],[-1.70146,43.39224],[-1.69742,43.3927],[-1.6958,43.39328],[-1.69441,43.39434],[-1.69149,43.39497],[-1.68892,43.39493],[-1.6846,43.396],[-1.68449,43.39565],[-1.68386,43.39574],[-1.68372,43.39638],[-1.67769,43.39746],[-1.68143,43.39651],[-1.68209,43.39551],[-1.68167,43.39514],[-1.68289,43.39589],[-1.68339,43.39564],[-1.68304,43.39534],[-1.68357,43.39572],[-1.68464,43.3954],[-1.68443,43.39463],[-1.68498,43.39408],[-1.68451,43.39416],[-1.68474,43.3937],[-1.68253,43.39518],[-1.68433,43.39388],[-1.68332,43.3928],[-1.68281,43.39283],[-1.68378,43.39157],[-1.68356,43.39128],[-1.68205,43.39141],[-1.68287,43.39131],[-1.68222,43.39011],[-1.67959,43.38872],[-1.67748,43.38844],[-1.6756,43.38868],[-1.67347,43.38841],[-1.67193,43.3891],[-1.67227,43.38869],[-1.67157,43.38882],[-1.6705,43.38802],[-1.67003,43.38811],[-1.67021,43.38844],[-1.66954,43.38787],[-1.66928,43.3879],[-1.66952,43.38828],[-1.66876,43.38796],[-1.66907,43.38853],[-1.6689,43.38888],[-1.66861,43.38795],[-1.66672,43.38838],[-1.66218,43.39122],[-1.66071,43.39303],[-1.6608,43.39406],[-1.6623,43.3938],[-1.66074,43.39411],[-1.66035,43.39509],[-1.66087,43.39749],[-1.66182,43.39808],[-1.66191,43.39855],[-1.66234,43.39892],[-1.6646,43.39882],[-1.66482,43.39938],[-1.66695,43.39933],[-1.66484,43.39953],[-1.66434,43.40005],[-1.66345,43.40015],[-1.66138,43.40194],[-1.66139,43.40314],[-1.66031,43.40335],[-1.65885,43.40291],[-1.65761,43.40415],[-1.65651,43.40413],[-1.65602,43.40481],[-1.65577,43.40424],[-1.65527,43.4042],[-1.65356,43.40541],[-1.65022,43.40565],[-1.64734,43.40479],[-1.64389,43.40586],[-1.6392,43.40821],[-1.63934,43.40859],[-1.63907,43.40843],[-1.6375,43.40965],[-1.63819,43.41172],[-1.63769,43.41223],[-1.63473,43.41312],[-1.63068,43.41264],[-1.62864,43.41354],[-1.62806,43.41453],[-1.62818,43.41539],[-1.62875,43.41577],[-1.6287,43.41667],[-1.6292,43.41717],[-1.62787,43.41794],[-1.6274,43.41725],[-1.62576,43.41798],[-1.62405,43.41991],[-1.62435,43.42041],[-1.624,43.4213],[-1.62294,43.42211],[-1.62184,43.42189],[-1.62206,43.42126],[-1.62162,43.42111],[-1.6206,43.42139],[-1.61855,43.4239],[-1.61926,43.42348],[-1.62013,43.42377],[-1.61907,43.42547],[-1.61805,43.42532],[-1.61761,43.42469],[-1.61631,43.42509],[-1.61641,43.42551],[-1.61491,43.42518],[-1.61375,43.4257],[-1.61344,43.42643],[-1.60967,43.42628],[-1.60919,43.42653],[-1.60917,43.42727],[-1.6072,43.42796],[-1.60533,43.42922],[-1.605,43.42993],[-1.60417,43.43042],[-1.60174,43.43071],[-1.60033,43.43192],[-1.6003,43.43258],[-1.59847,43.43411],[-1.59907,43.43434],[-1.59884,43.43498],[-1.59726,43.43573],[-1.59361,43.44095],[-1.59183,43.44441],[-1.583,43.45422],[-1.58182,43.45661],[-1.57763,43.46132],[-1.57773,43.46229],[-1.57481,43.4652],[-1.5751,43.46657],[-1.57568,43.46691],[-1.57631,43.46601],[-1.57764,43.46621],[-1.57746,43.46666],[-1.57787,43.46704],[-1.57737,43.46721],[-1.5772,43.46849],[-1.57597,43.46869],[-1.57479,43.46837],[-1.57489,43.46753],[-1.57565,43.46707],[-1.57501,43.46691],[-1.5738,43.46745],[-1.57221,43.46902],[-1.56865,43.47414],[-1.56699,43.4777],[-1.56648,43.48027],[-1.56898,43.48138],[-1.56959,43.48126],[-1.57047,43.48144],[-1.5693,43.48142],[-1.56944,43.48188],[-1.56879,43.48184],[-1.5692,43.48219],[-1.56866,43.48198],[-1.56888,43.48266],[-1.56859,43.48238],[-1.56799,43.48278],[-1.56889,43.48317],[-1.56886,43.48357],[-1.56943,43.48385],[-1.569,43.48393],[-1.56959,43.48421],[-1.56791,43.48381],[-1.56752,43.48405],[-1.56778,43.4842],[-1.56661,43.48433],[-1.56712,43.48465],[-1.56697,43.48494],[-1.56635,43.4844],[-1.56676,43.48419],[-1.56611,43.48388],[-1.56649,43.48324],[-1.56467,43.4833],[-1.56399,43.48362],[-1.56468,43.48379],[-1.56481,43.48349],[-1.56489,43.48346],[-1.56579,43.4839],[-1.56582,43.48343],[-1.56588,43.48401],[-1.56488,43.48355],[-1.56475,43.48388],[-1.56454,43.48395],[-1.56398,43.48388],[-1.56396,43.48353],[-1.56289,43.48366],[-1.56334,43.48424],[-1.56277,43.48373],[-1.56221,43.484],[-1.56156,43.48368],[-1.56133,43.48377],[-1.55873,43.48531],[-1.5557,43.48829],[-1.55463,43.48869],[-1.5527,43.49114],[-1.55311,43.4929],[-1.55468,43.49294],[-1.55538,43.49422],[-1.55354,43.49443],[-1.55047,43.4929],[-1.54874,43.49322],[-1.54707,43.49439],[-1.54473,43.49829],[-1.54542,43.49858],[-1.5447,43.49843],[-1.54377,43.50004],[-1.54457,43.50061],[-1.54309,43.50036],[-1.54259,43.50117],[-1.54288,43.50131],[-1.54248,43.50128],[-1.54174,43.50234],[-1.54155,43.50306],[-1.5426,43.50354],[-1.54152,43.50328],[-1.54075,43.50373],[-1.53937,43.50572],[-1.53916,43.50626],[-1.53969,43.50648],[-1.5391,43.5064],[-1.53875,43.50724],[-1.53688,43.5091],[-1.53662,43.51006],[-1.53064,43.51658],[-1.52696,43.52178],[-1.52617,43.52336],[-1.52613,43.52447],[-1.52933,43.52529],[-1.52941,43.52571],[-1.52582,43.52466],[-1.52506,43.52512],[-1.52435,43.52632],[-1.52429,43.52757],[-1.52649,43.528],[-1.5243,43.52802],[-1.52396,43.52869],[-1.52455,43.52899],[-1.52382,43.52958],[-1.52361,43.53045],[-1.52212,43.52997],[-1.52193,43.53042],[-1.52297,43.53079],[-1.52041,43.53359],[-1.51342,43.54352],[-1.5082,43.54991],[-1.49341,43.57054],[-1.46001,43.62],[-1.46641,43.62],[-1.446,43.6684],[-1.4049,43.8323],[-1.3812,43.8896],[-1.3461,44.0192],[-1.2816,44.3022],[-1.2541,44.4425],[-1.2473,44.5045],[-1.2497,44.5192],[-1.2583,44.5476],[-1.2572,44.5561],[-1.2308,44.5836],[-1.2269,44.5899],[-1.2242,44.602],[-1.2063,44.6479],[-1.1865,44.6655],[-1.1614,44.6662],[-1.1002,44.6553],[-1.065,44.6591],[-1.0447,44.6694],[-1.0444,44.6846],[-1.0692,44.7032],[-1.0555,44.7032],[-1.0653,44.7175],[-1.1409,44.7681],[-1.1564,44.7734],[-1.1654,44.7787],[-1.1722,44.7783],[-1.1765,44.7752],[-1.1798,44.7669],[-1.1886,44.7558],[-1.2336,44.7069],[-1.2449,44.6627],[-1.2538,44.6387],[-1.2604,44.6274],[-1.202,45.1],[-0.6959,45.1],[-0.6822,45.0765],[-0.6482,45.0449],[-0.6099,45.0185],[-0.5778,45.0051],[-0.569,44.998],[-0.5607,44.9854],[-0.5592,44.9761],[-0.5621,44.9601],[-0.5609,44.9393],[-0.5565,44.9185],[-0.5482,44.9023],[-0.5347,44.895],[-0.5386,44.9088],[-0.5424,44.9372],[-0.5485,44.9495],[-0.539,44.9765],[-0.5504,44.9982],[-0.5726,45.0143],[-0.5962,45.0246],[-0.5653,45.0236],[-0.5394,45.0195],[-0.5164,45.0114],[-0.4938,44.998],[-0.519,45.0294],[-0.5587,45.0434],[-0.6022,45.0535],[-0.6378,45.0731],[-0.6564,45.1],[-0.3,45.1],[-0.3,42.9],[-3.4,42.9],[-3.4,43.4229],[-3.3925,43.4246],[-3.378,43.4226],[-3.3303,43.4103],[-3.269,43.4041],[-3.2235,43.3916],[-3.2105,43.3898],[-3.2,43.3855],[-3.1769,43.3662],[-3.1315,43.3558],[-3.1124,43.3541],[-3.1,43.36103],[-3.1,43.36363],[-3.09656,43.364],[-3.09654,43.36451],[-3.09558,43.36419],[-3.09628,43.36367],[-3.09302,43.36262],[-3.09127,43.36361]]],[[[-2.68333,43.42613],[-2.68259,43.42586],[-2.68297,43.42613],[-2.68266,43.42615],[-2.68141,43.42551],[-2.68107,43.42503],[-2.68162,43.42511],[-2.68153,43.4239],[-2.68083,43.42336],[-2.682,43.42285],[-2.68301,43.42343],[-2.68337,43.42433],[-2.68789,43.42757],[-2.68639,43.4273],[-2.68402,43.42583],[-2.68412,43.42607],[-2.68333,43.42613]]],[[[-2.93533,43.43892],[-2.93558,43.44023],[-2.93495,43.44132],[-2.93469,43.43948],[-2.93533,43.43892]]],[[[-2.79003,43.44368],[-2.79015,43.4436],[-2.79032,43.44382],[-2.79003,43.44368]]],[[[-2.78891,43.44414],[-2.78883,43.44437],[-2.78859,43.44422],[-2.78891,43.44414]]],[[[-2.78461,43.44558],[-2.78477,43.44552],[-2.78469,43.44566],[-2.78461,43.44558]]],[[[-2.77433,43.45054],[-2.7766,43.45141],[-2.7765,43.45216],[-2.77577,43.45295],[-2.77479,43.45196],[-2.77433,43.45054]]],[[[-1.79043,43.34979],[-1.79052,43.34959],[-1.79055,43.3498],[-1.79043,43.34979]]],[[[-1.78926,43.35021],[-1.78963,43.35034],[-1.78958,43.3504],[-1.78926,43.35021]]],[[[-1.79088,43.35052],[-1.79094,43.35027],[-1.79174,43.35047],[-1.79125,43.3508],[-1.79088,43.35052]]],[[[-1.7905,43.35096],[-1.79026,43.35089],[-1.79004,43.35072],[-1.7905,43.35096]]],[[[-1.79166,43.35174],[-1.79162,43.35157],[-1.79177,43.35161],[-1.79166,43.35174]]],[[[-1.74419,43.3825],[-1.74475,43.38206],[-1.74462,43.3825],[-1.74582,43.38325],[-1.74453,43.38331],[-1.74419,43.3825]]],[[[-1.74763,43.38319],[-1.74818,43.38246],[-1.74818,43.38298],[-1.74769,43.38326],[-1.74763,43.38319]]],[[[-1.75608,43.38347],[-1.7561,43.38383],[-1.75581,43.38378],[-1.75608,43.38347]]],[[[-1.75477,43.38408],[-1.7544,43.38411],[-1.75478,43.38377],[-1.75477,43.38408]]],[[[-1.74894,43.38487],[-1.74859,43.38503],[-1.74814,43.38497],[-1.74894,43.38487]]],[[[-1.79349,43.39433],[-1.79314,43.39476],[-1.7935,43.39495],[-1.79109,43.39596],[-1.7914,43.39558],[-1.79032,43.39532],[-1.79186,43.39461],[-1.79219,43.39397],[-1.79349,43.39433]]],[[[-1.67155,43.39858],[-1.6745,43.39817],[-1.67158,43.3987],[-1.67155,43.39858]]],[[[-1.57526,43.48259],[-1.5753,43.48269],[-1.57517,43.48262],[-1.57526,43.48259]]],[[[-1.57236,43.48446],[-1.5732,43.48426],[-1.57341,43.48433],[-1.57236,43.48446]]],[[[-1.57427,43.48449],[-1.57434,43.48447],[-1.5743,43.48452],[-1.57427,43.48449]]],[[[-1.56133,43.48385],[-1.5614,43.48378],[-1.56143,43.48383],[-1.56133,43.48385]]],[[[-1.56838,43.48407],[-1.56832,43.48404],[-1.56832,43.48399],[-1.56838,43.48407]]],[[[-1.56535,43.48421],[-1.56508,43.48425],[-1.56472,43.48409],[-1.56515,43.48397],[-1.56535,43.48421]]],[[[-1.56991,43.48387],[-1.57064,43.4841],[-1.57099,43.48436],[-1.56991,43.48387]]],[[[-1.56317,43.48447],[-1.56342,43.48436],[-1.56351,43.48454],[-1.56317,43.48447]]],[[[-1.57019,43.48457],[-1.57026,43.48469],[-1.57018,43.48468],[-1.57019,43.48457]]],[[[-1.56288,43.48483],[-1.56274,43.48496],[-1.56274,43.48491],[-1.56288,43.48483]]],[[[-1.56538,43.48489],[-1.56571,43.48497],[-1.56539,43.48493],[-1.56538,43.48489]]],[[[-1.56839,43.48494],[-1.56819,43.48511],[-1.56762,43.48495],[-1.56839,43.48494]]],[[[-1.56853,43.48498],[-1.56872,43.4851],[-1.56848,43.48499],[-1.56853,43.48498]]],[[[-1.56441,43.48502],[-1.56448,43.48496],[-1.56482,43.48514],[-1.56441,43.48502]]],[[[-1.5728,43.48518],[-1.57254,43.48523],[-1.57252,43.48519],[-1.5728,43.48518]]],[[[-1.56264,43.48533],[-1.56291,43.48518],[-1.56342,43.48528],[-1.56264,43.48533]]],[[[-1.56093,43.48876],[-1.56132,43.48859],[-1.561,43.4888],[-1.56093,43.48876]]],[[[-1.55761,43.48966],[-1.55708,43.48969],[-1.55706,43.48922],[-1.55737,43.48921],[-1.55761,43.48966]]],[[[-1.55713,43.49282],[-1.556,43.49234],[-1.55644,43.49217],[-1.55706,43.49257],[-1.55713,43.49282]]]]},"border":{"type":"MultiLineString","coordinates":[[[-0.7414,42.9039],[-0.7409,42.9109],[-0.7597,42.9465],[-0.7864,42.9533],[-0.8635,42.9431],[-0.9432,42.9479],[-0.9815,42.957],[-1.0163,42.9762],[-1.0285,42.9867],[-1.0797,42.9934],[-1.1124,43.0083],[-1.1499,43.0057],[-1.1825,43.0253],[-1.2169,43.0393],[-1.2749,43.0468],[-1.2937,43.0552],[-1.3106,43.0695],[-1.3151,43.0829],[-1.307,43.096],[-1.286,43.1092],[-1.3086,43.1136],[-1.3311,43.1073],[-1.3483,43.0931],[-1.3552,43.073],[-1.3576,43.0468],[-1.3661,43.0333],[-1.3831,43.0292],[-1.4105,43.0309],[-1.435,43.0357],[-1.4571,43.0451],[-1.4753,43.0601],[-1.4878,43.0818],[-1.4258,43.1353],[-1.4105,43.1669],[-1.3997,43.2067],[-1.4035,43.2433],[-1.4322,43.265],[-1.4664,43.2608],[-1.5081,43.2768],[-1.5392,43.2836],[-1.559,43.2841],[-1.574,43.2774],[-1.5876,43.2516],[-1.5985,43.247],[-1.6219,43.247],[-1.639,43.2557],[-1.648,43.2815],[-1.645,43.2924],[-1.6549,43.2975],[-1.683,43.3049],[-1.7474,43.291],[-1.7524,43.2991],[-1.7558,43.3185],[-1.7682,43.3309],[-1.7969,43.3411],[-1.7941,43.386],[-1.7849,43.3811]],[[-0.7322,42.9],[-0.7443,42.9],[-0.7414,42.9039]]]}};
+const PHOTOS={"biarritz": {"src": "img/biarritz.jpg", "alt": "Biarritz: the Rocher de la Vierge and the Grande Plage", "cap": "Biarritz: the Rocher de la Vierge and the Grande Plage", "credit": "Rubendene, CC BY-SA 3.0", "link": "https://commons.wikimedia.org/wiki/File:Biarritz_01.jpg"}, "biarritz-lighthouse": {"src": "img/biarritz-lighthouse.jpg", "alt": "Biarritz from the lighthouse, looking down the coast", "cap": "Biarritz from the lighthouse, looking down the coast", "credit": "J\u00f6rg Braukmann, CC BY-SA 4.0", "link": "https://commons.wikimedia.org/wiki/File:Biarritz_(View_from_the_Lighthouse).jpg"}, "sjdl": {"src": "img/sjdl.jpg", "alt": "Saint-Jean-de-Luz seafront promenade, the end of Friday's walk", "cap": "Saint-Jean-de-Luz seafront promenade, the end of Friday's walk", "credit": "unknown author, CC BY-SA 3.0", "link": "https://commons.wikimedia.org/wiki/File:France-Saint-Jean-de-Luz-2005-08-05.jpg"}, "guethary": {"src": "img/guethary.jpg", "alt": "Gu\u00e9thary town hall and pelota fronton, Friday lunch stop", "cap": "Gu\u00e9thary town hall and pelota fronton, Friday lunch stop", "credit": "Havang(nl), CC0", "link": "https://commons.wikimedia.org/wiki/File:Gu%C3%A9thary_(Pyr-Atl.,_Fr)_Mairie_%2B_Fronton.JPG"}, "hondarribia-bay": {"src": "img/hondarribia-bay.jpg", "alt": "Hondarribia across the Bidasoa from Hendaye: the view from the boat", "cap": "Hondarribia across the Bidasoa from Hendaye: the view from the boat", "credit": "JLPC, CC BY-SA 3.0", "link": "https://commons.wikimedia.org/wiki/File:Fontarrabie_depuis_Hendaye_2012.jpg"}, "jaizkibel": {"src": "img/jaizkibel.jpg", "alt": "From Jaizkibel back over Hondarribia and Hendaye to France", "cap": "From Jaizkibel back over Hondarribia and Hendaye to France", "credit": "https://www.flickr.com/photos/mikelo/, CC BY-SA 2.0", "link": "https://commons.wikimedia.org/wiki/File:Hendaia_jaizkibeldik.jpg"}, "pasaia": {"src": "img/pasaia.jpg", "alt": "Pasai Donibane on Pasaia harbour, Saturday lunch", "cap": "Pasai Donibane on Pasaia harbour, Saturday lunch", "credit": "FreeCat, CC BY 3.0", "link": "https://commons.wikimedia.org/wiki/File:Pasai_Donibane,_Euskal_Herria.jpg"}, "pasaia-houses": {"src": "img/pasaia-houses.jpg", "alt": "Pasai Donibane's balconied houses on its one street", "cap": "Pasai Donibane's balconied houses on its one street", "credit": "Samu from Alpedrete, Spain, CC BY 2.0", "link": "https://commons.wikimedia.org/wiki/File:Pasajes_de_San_Juan_001.jpg"}, "kursaal": {"src": "img/kursaal.jpg", "alt": "The Kursaal lit at night, where Saturday's walk ends", "cap": "The Kursaal lit at night, where Saturday's walk ends", "credit": "JesusAbizanda, CC BY 2.0", "link": "https://commons.wikimedia.org/wiki/File:San_Sebastian_Kursaal_noche.jpg"}, "concha": {"src": "img/concha.jpg", "alt": "La Concha beach and Monte Urgull, San Sebasti\u00e1n", "cap": "La Concha beach and Monte Urgull, San Sebasti\u00e1n", "credit": "Nicola at German Wikipedia, Public domain", "link": "https://commons.wikimedia.org/wiki/File:08.06.05_SanSebastian2.JPG"}, "pintxos": {"src": "img/pintxos.jpg", "alt": "Pintxos on a bar counter", "cap": "Pintxos on a bar counter", "credit": "Telle, CC BY-SA 3.0", "link": "https://commons.wikimedia.org/wiki/File:Pinchos_bermeo_2.JPG"}, "procession": {"src": "img/procession.jpg", "alt": "A Holy Week procession by torchlight (elsewhere in Spain)", "cap": "A Holy Week procession by torchlight (elsewhere in Spain)", "credit": "Antramir, CC BY-SA 3.0", "link": "https://commons.wikimedia.org/wiki/File:Cristo_Buena_Muerte_2012_508.jpg"}, "paso": {"src": "img/paso.jpg", "alt": "A processional float (paso) in Le\u00f3n: carved figures staged as a scene", "cap": "A processional float (paso) in Le\u00f3n: carved figures staged as a scene", "credit": "Rodelar, CC BY-SA 3.0", "link": "https://commons.wikimedia.org/wiki/File:La_Exaltaci%C3%B3n_de_la_Cruz.jpg"}, "cathedral": {"src": "img/cathedral.jpg", "alt": "Catedral de Santiago, Bilbao: start of the Easter Sunday procession", "cap": "Catedral de Santiago, Bilbao: start of the Easter Sunday procession", "credit": "Wayne77, CC BY-SA 4.0", "link": "https://commons.wikimedia.org/wiki/File:Bilbao-07.jpg"}, "bilbao": {"src": "img/bilbao.jpg", "alt": "Bilbao from above: the Guggenheim and the riverside", "cap": "Bilbao from above: the Guggenheim and the riverside", "credit": "Xabier, CC BY-SA 4.0", "link": "https://commons.wikimedia.org/wiki/File:Abandoibarra3.jpg"}, "guggenheim": {"src": "img/guggenheim.jpg", "alt": "The Guggenheim and La Salve bridge on the Nervi\u00f3n", "cap": "The Guggenheim and La Salve bridge on the Nervi\u00f3n", "credit": "PA, CC BY-SA 4.0", "link": "https://commons.wikimedia.org/wiki/File:BilGug.jpg"}, "abbadia": {"src": "img/abbadia.jpg", "alt": "Ch\u00e2teau d'Abbadia, Hendaye", "cap": "Ch\u00e2teau d'Abbadia, Hendaye", "credit": "A1AA1A, CC BY-SA 4.0", "link": "https://commons.wikimedia.org/wiki/File:Abbadia_-_Nord.jpg"}, "hondarribia": {"src": "img/hondarribia.jpg", "alt": "Painted houses and balconies in Hondarribia old town", "cap": "Hondarribia old town, where the Good Friday procession passes", "credit": "Tranquiligold, CC BY-NC-SA 2.0", "link": "https://www.flickr.com/photos/9766401@N03/52702362147"}, "arriaga": {"src": "img/arriaga.jpg", "alt": "Teatro Arriaga on the river, Bilbao (1890)", "cap": "Teatro Arriaga on the river, Bilbao (1890)", "credit": "alcebal2002, CC BY-SA 2.0", "link": "https://www.flickr.com/photos/16161296@N00/1072620941"}, "arriaga-stage": {"src": "img/arriaga-stage.jpg", "alt": "The Arriaga stage set for a musical, 2009", "cap": "The Arriaga stage set for a musical, 2009", "credit": "YOGURINHA BOROVA, CC BY-NC-SA 2.0", "link": "https://www.flickr.com/photos/8967379@N08/3991634830"}, "victoriaeugenia": {"src": "img/victoriaeugenia.jpg", "alt": "Teatro Victoria Eugenia, San Sebasti\u00e1n (1912)", "cap": "Teatro Victoria Eugenia, San Sebasti\u00e1n (1912)", "credit": "Joanbrebo, CC BY-NC 2.0", "link": "https://www.flickr.com/photos/79805131@N08/49407189998"}, "euskalduna": {"src": "img/euskalduna.jpg", "alt": "Euskalduna opera house and concert hall at night, Bilbao", "cap": "Euskalduna opera house and concert hall at night, Bilbao", "credit": "Colt International Limited, CC BY-NC-ND 2.0", "link": "https://www.flickr.com/photos/54963750@N07/12903195774"}, "bilbao-procession": {"src": "img/bilbao-procession.jpg", "alt": "A Holy Week float carried through Bilbao", "cap": "A Holy Week float carried through Bilbao", "credit": "Stoper, CC BY-NC-ND 2.0", "link": "https://www.flickr.com/photos/11525798@N00/349336617"}, "pilgrim-galicia": {"src": "img/pilgrim-galicia.jpg", "alt": "A pilgrim with staff and shell in Galicia, near the end of the Camino", "cap": "A pilgrim with staff and shell in Galicia, near the end of the Camino", "credit": "FreeCat, CC BY 2.0", "link": "https://www.flickr.com/photos/17364971@N00/65904487"}, "pilgrims-fog": {"src": "img/pilgrims-fog.jpg", "alt": "Pilgrims setting out in morning mist on the Camino", "cap": "Pilgrims setting out in morning mist on the Camino", "credit": "FreeCat, CC BY 2.0", "link": "https://www.flickr.com/photos/17364971@N00/3815667944"}, "pilgrim-norte": {"src": "img/pilgrim-norte.jpg", "alt": "A pilgrim on the Camino del Norte", "cap": "A pilgrim on the Camino del Norte", "credit": "FreeCat, CC BY 2.0", "link": "https://www.flickr.com/photos/17364971@N00/3991010566"}, "ulia-view": {"src": "img/ulia-view.jpg", "alt": "San Sebasti\u00e1n from Ulia: the last view of Saturday's walk", "cap": "San Sebasti\u00e1n from Ulia: the last view of Saturday's walk", "credit": "Dorron, CC BY-SA 2.0", "link": "https://www.flickr.com/photos/65976699@N00/8086044629"}, "bidart": {"src": "img/bidart.jpg", "alt": "The cliffs at Bidart on the coast path", "cap": "The cliffs at Bidart on the coast path", "credit": "Philippe Basset, CC BY-NC-ND 2.0", "link": "https://www.flickr.com/photos/32660257@N08/26892490132"}, "casco-viejo": {"src": "img/casco-viejo.jpg", "alt": "Bilbao old town (Casco Viejo) streets", "cap": "Bilbao old town (Casco Viejo) streets", "credit": "dbaron, CC BY-SA 2.0", "link": "https://www.flickr.com/photos/14869313@N00/5736574152"}, "plaza-nueva": {"src": "img/plaza-nueva.jpg", "alt": "Plaza Nueva, Bilbao: pintxos under the arcades", "cap": "Plaza Nueva, Bilbao: pintxos under the arcades", "credit": "Tips For Travellers, CC BY 2.0", "link": "https://www.flickr.com/photos/8327374@N02/30468962870"}, "constitucion": {"src": "img/constitucion.jpg", "alt": "Plaza de la Constituci\u00f3n in San Sebasti\u00e1n's old town", "cap": "Plaza de la Constituci\u00f3n in San Sebasti\u00e1n's old town", "credit": "Joanbrebo, CC BY-NC 2.0", "link": "https://www.flickr.com/photos/79805131@N08/48124897372"}, "ss-harbour": {"src": "img/ss-harbour.jpg", "alt": "San Sebasti\u00e1n's old harbour under Monte Urgull", "cap": "San Sebasti\u00e1n's old harbour under Monte Urgull", "credit": "Joanbrebo, CC BY-NC 2.0", "link": "https://www.flickr.com/photos/79805131@N08/32084007187"}, "sjdl-port": {"src": "img/sjdl-port.jpg", "alt": "Saint-Jean-de-Luz fishing port and the church tower", "cap": "Saint-Jean-de-Luz fishing port and the church tower", "credit": "Terre et C\u00f4te Basques, CC BY-NC-ND 2.0", "link": "https://www.flickr.com/photos/64289077@N06/5859905046"}, "sjdl-church": {"src": "img/sjdl-church.jpg", "alt": "Saint-Jean-Baptiste, Saint-Jean-de-Luz: tiers of carved wooden galleries; Louis XIV married here in 1660", "cap": "Saint-Jean-Baptiste, Saint-Jean-de-Luz: tiers of carved wooden galleries; Louis XIV married here in 1660", "credit": "Pierre Metivier, CC BY-NC 2.0", "link": "https://www.flickr.com/photos/44921934@N00/245501247"}, "airport": {"src": "img/airport.jpg", "alt": "Bilbao airport terminal, a white swept roof designed by Santiago Calatrava", "cap": "Bilbao airport: Santiago Calatrava's terminal, opened 2000", "credit": "Basotxerri, CC BY-SA 4.0", "link": "https://commons.wikimedia.org/wiki/File:Aeropuerto_Bilbao_Loiu_01.jpg"}};
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
+const redraws=[];
+const themeMO=new MutationObserver(()=>redraws.forEach(f=>f()));themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const mi=km=>(km*0.621371).toFixed(1);
+
+/* ---------- data ---------- */
+const HS={"bounds": [[43.27, -2.06], [43.5, -1.5]], "max_m": 870.8196411132812};
+const INSET={"type":"Polygon","coordinates":[[[-8.71,42.4],[-8.655,42.441],[-8.844,42.404],[-8.943,42.469],[-8.881,42.497],[-8.827,42.462],[-8.823,42.57],[-8.776,42.605],[-8.731,42.688],[-8.785,42.641],[-8.84,42.682],[-8.869,42.617],[-8.936,42.606],[-9.012,42.531],[-9.071,42.596],[-9.03,42.708],[-8.898,42.792],[-8.888,42.831],[-9.1,42.758],[-9.135,42.813],[-9.1,42.833],[-9.141,42.857],[-9.135,42.918],[-9.196,42.949],[-9.268,42.891],[-9.292,42.923],[-9.251,43.017],[-9.28,43.055],[-9.218,43.114],[-9.108,43.141],[-9.208,43.138],[-9.17,43.189],[-8.933,43.235],[-8.988,43.283],[-8.841,43.339],[-8.693,43.293],[-8.558,43.313],[-8.388,43.386],[-8.354,43.349],[-8.331,43.406],[-8.267,43.386],[-8.21,43.313],[-8.21,43.391],[-8.175,43.416],[-8.305,43.451],[-8.169,43.492],[-8.333,43.472],[-8.292,43.533],[-8.313,43.567],[-8.232,43.576],[-8.087,43.656],[-8.075,43.64],[-8.052,43.643],[-8.059,43.709],[-7.909,43.766],[-7.847,43.718],[-7.909,43.67],[-7.858,43.668],[-7.868,43.697],[-7.819,43.697],[-7.686,43.793],[-7.692,43.727],[-7.641,43.753],[-7.616,43.689],[-7.541,43.732],[-7.367,43.68],[-7.257,43.582],[-7.271,43.561],[-7.044,43.559],[-7.045,43.479],[-7.001,43.557],[-6.944,43.566],[-6.649,43.579],[-6.51,43.547],[-6.463,43.555],[-6.469,43.575],[-6.223,43.596],[-6.069,43.57],[-5.907,43.588],[-5.907,43.637],[-5.852,43.663],[-5.677,43.561],[-5.394,43.555],[-5.414,43.507],[-5.3,43.538],[-5.178,43.489],[-4.482,43.384],[-3.981,43.438],[-3.94,43.477],[-3.827,43.497],[-3.769,43.479],[-3.844,43.445],[-3.811,43.425],[-3.745,43.438],[-3.756,43.472],[-3.579,43.518],[-3.432,43.467],[-3.502,43.431],[-3.461,43.412],[-3.269,43.404],[-3.008,43.321],[-3.029,43.376],[-2.947,43.431],[-2.769,43.453],[-2.715,43.425],[-2.691,43.368],[-2.661,43.412],[-2.367,43.316],[-2.128,43.287],[-1.96,43.343],[-1.919,43.321],[-1.926,43.343],[-1.811,43.395],[-1.776,43.376],[-1.661,43.4],[-1.597,43.443],[-1.477,43.58],[-1.351,44.0],[-1.0,44.0],[-1.0,42.4],[-8.71,42.4]]]};
+const CAMINO=[[43.4925,-1.4750],[43.4832,-1.5586],[43.4370,-1.5930],[43.4250,-1.6100],[43.3880,-1.6634],[43.3630,-1.6990],[43.3445,-1.7730],[43.3390,-1.7890],[43.3745,-1.8295],[43.3550,-1.8650],[43.3350,-1.9000],[43.3260,-1.9280],[43.3240,-1.9320],[43.3290,-1.9590],[43.3197,-1.9836],[43.3080,-2.0300],[43.2780,-2.1270],[43.2840,-2.1700],[43.3030,-2.2040],[43.2960,-2.2560],[43.2950,-2.3530],[43.2680,-2.4970],[43.3170,-2.6780],[43.2730,-2.8330],[43.2590,-2.9230]];
+const TOWNS=[['Bayonne',43.4925,-1.4750,'big'],['Biarritz',43.4832,-1.5586,'big'],['Bidart',43.4370,-1.5930,'small'],['Guéthary',43.4250,-1.6100,'small'],['Saint-Jean-de-Luz',43.3880,-1.6634,'big'],['Hendaye',43.3580,-1.7740,'small'],['Irun',43.3390,-1.7890,'small'],['Hondarribia',43.3640,-1.7930,'big'],['Pasaia',43.3260,-1.9280,'small'],['San Sebastián',43.3197,-1.9836,'big'],['Zarautz',43.2840,-2.1700,'small'],['Getaria',43.3030,-2.2040,'small'],['Gernika',43.3170,-2.6780,'small'],['Bilbao',43.2590,-2.9230,'big'],['Jaizkibel 547 m',43.3449,-1.8590,'feat'],['Ulia',43.3300,-1.9560,'feat'],['Guadalupe',43.3745,-1.8295,'feat'],['Cabo Higuer',43.3925,-1.7920,'feat'],['Bidasoa',43.3500,-1.7700,'feat'],['La Rhune 905 m',43.3090,-1.6350,'feat'],['FRANCE',43.43,-1.45,'ctry'],['SPAIN',43.20,-2.10,'ctry']];
+const BASES=[
+ {id:'biq',name:'Biarritz',hotel:'Hôtel Alcyon',lat:43.4823,lon:-1.5598,n:1,day:'thu',note:'Thu 25. Beach, lighthouse, Rocher de la Vierge.'},
+ {id:'hon',name:'Hondarribia',hotel:'Hotel Palacio Obispo',lat:43.3640,lon:-1.7930,n:1,day:'fri',note:'Fri 26 (Good Friday). Walled old town, Procession of Silence.'},
+ {id:'ss',name:'San Sebastián',hotel:'Pensión Garibai',lat:43.3197,lon:-1.9836,n:1,day:'sat',note:'Sat 27. Old-town pintxos or a cider house.'},
+ {id:'bio',name:'Bilbao',hotel:'Sercotel Arenal',lat:43.2590,lon:-2.9245,n:2,day:'sun',note:'Sun 28 and Mon 29. Easter procession, Guggenheim, Plaza Nueva.'}];
+const TRANSFERS=[
+ {day:'thu',kind:'train',label:'Bordeaux airport → Biarritz: shuttle and train, about 2.5 h',pts:[[44.8283,-0.7156],[44.8256,-0.5560],[44.36,-1.10],[43.75,-1.35],[43.4590,-1.5450],[43.4823,-1.5598]]},
+ {day:'fri',kind:'train',label:'Saint-Jean-de-Luz → Hendaye: train, 12 min (cliff path closed)',pts:[[43.3865,-1.6610],[43.3700,-1.7200],[43.3530,-1.7820]]},
+ {day:'fri',kind:'boat',label:'Hendaye → Hondarribia: boat, 7 min, €1.90',pts:[[43.3530,-1.7820],[43.3720,-1.7830],[43.3680,-1.7930]]},
+ {day:'sat',kind:'boat',label:'Pasai Donibane → San Pedro: motorboat, €1.85',pts:[[43.3260,-1.9280],[43.3240,-1.9320]]},
+ {day:'sun',kind:'coach',label:'San Sebastián → Bilbao: ALSA coach, about 1h15, €7–9',pts:[[43.3170,-1.9770],[43.2800,-2.1700],[43.2300,-2.3500],[43.1800,-2.4700],[43.1700,-2.6300],[43.2400,-2.8400],[43.2610,-2.9490],[43.2590,-2.9245]]},
+ {day:'tue',kind:'train',label:'Bilbao → airport: Bizkaibus A3247, €5',pts:[[43.2590,-2.9245],[43.3011,-2.9106]]}];
+const EVENTS=[
+ {day:'fri',lat:43.3622,lon:-1.7915,t:'Good Friday, Hondarribia',d:'17:00 Passion service and descent from the cross in the parish church; about 18:00 Procession of Silence through the old town.'},
+ {day:'sun',lat:43.2575,lon:-2.9235,t:'Easter Sunday, Bilbao',d:'13:00 Procession of Light and Resurrection from the Catedral de Santiago.'}];
+const AIR=[{lat:44.8283,lon:-0.7156,t:'Bordeaux airport',d:'Thu 25: easyJet from Edinburgh'},{lat:43.3011,lon:-2.9106,t:'Bilbao airport',d:'Tue 30: easyJet to Edinburgh'}];
+
+const DAYS=[
+ {k:'thu',date:'Thu 25 March',title:'Fly out, evening in Biarritz',tags:['travel'],pics:['biarritz','biarritz-lighthouse'],
+  body:'<p>easyJet Edinburgh → Bordeaux, then the airport shuttle and a train down the Landes coast to Biarritz (about 2.5 hours). Evening walk along the Grande Plage to the lighthouse viewpoint, the Rocher de la Vierge footbridge and the old fishermen\'s port.</p>',
+  eat:'Dinner in Biarritz: Chéri Bibi, or sharing plates at La Table des Enfants du Marché.',sleep:'Hôtel Alcyon, centre, 5 min from the beach'},
+ {k:'fri',stage:'Saint-Jean-Baptiste church in Saint-Jean-de-Luz, on the walk: three tiers of carved wooden galleries round a gilded altarpiece; Louis XIV married here in 1660. In Hondarribia the descent from the cross is staged in the church before the procession.',date:'Fri 26 March · Good Friday',title:'Coast path into Spain',tags:['walk','11.7 mi (18.8 km)'],pics:['bidart','guethary','sjdl-port','sjdl','sjdl-church','abbadia','hondarribia-bay','hondarribia'],
+  body:'<p>The GR8 from Biarritz past Ilbarritz and Bidart\'s chapel to Guéthary\'s little port, then the cliff tops at Cenitz and Lafitenia to Saint-Jean-de-Luz. The cliff path on to Hendaye has been closed since April 2025, so it is the train (12 min) to Hendaye and a 7-minute boat across the Bidasoa to Hondarribia.</p><p>17:00 Passion service and descent from the cross; about 18:00 the Procession of Silence through the walled old town.</p>',
+  eat:'Lunch in Guéthary (Getaria takes phone bookings). Evening pintxos on San Pedro Kalea; book a table for six, it is a holiday.',sleep:'Hotel Palacio Obispo, a 14th–15th century palace inside the walls'},
+ {k:'sat',stage:'Moneo\'s glass Kursaal at the end of the walk. The 1912 Victoria Eugenia (painted dome, base of the film festival) and the 1843 Teatro Principal are 3 minutes from the pensión.',date:'Sat 27 March',title:'Walk Hondarribia to San Sebastián, over Jaizkibel',tags:['walk','15.3 mi (24.6 km)'],pics:['jaizkibel','pilgrim-norte','pasaia','pasaia-houses','ulia-view','kursaal','victoriaeugenia','constitucion','pintxos'],
+  body:'<p>Up to the Guadalupe sanctuary, along the open Jaizkibel ridge with views back to France, then the long descent to Pasai Donibane, a one-street fishing village on the harbour. A motorboat crosses to San Pedro for the last cliffs over Ulia and the drop to Zurriola beach.</p><p>Option on the way: Albaola, where a 16th-century whaling ship is being rebuilt by hand (€10).</p>',
+  eat:'Lunch at Casa Cámara over the water in Pasai Donibane. Evening: old-town pintxos (Ganbara, La Cuchara de San Telmo, Borda Berri), or Petritegi cider house (book in January).',sleep:'Pensión Garibai, by the old town'},
+ {k:'sun',stage:'Teatro Arriaga (1890), modelled on the Paris Opera, is next door to the hotel; 50-minute backstage tours (about €5) run some weekends. Check its listings in February for a Sunday or Monday evening show.',date:'Sun 28 March · Easter Sunday',title:'Easter procession in Bilbao',tags:['travel'],pics:['concha','ss-harbour','cathedral','bilbao-procession','plaza-nueva','casco-viejo','arriaga','arriaga-stage'],
+  body:'<p>Clocks go forward overnight. Slow morning round La Concha bay or up Monte Urgull, then the ALSA coach to Bilbao (about 1h15) by 10:30. 13:00 Procession of Light and Resurrection from the Catedral de Santiago, then pintxos on Plaza Nueva.</p>',
+  eat:'Plaza Nueva for lunch (Gure Toki, Café Bar Bilbao). Night out in the old town; Monday is a holiday so it will be busy. Book dinner.',sleep:'Sercotel Arenal, 80 m from Plaza Nueva'},
+ {k:'mon',stage:'On the riverside walk to the Guggenheim: the Art Nouveau Campos Elíseos theatre (1902, outside only) and the ship-shaped Euskalduna opera house (1999). Inside the Guggenheim, Richard Serra\'s walk-through steel The Matter of Time.',date:'Mon 29 March · Easter Monday',title:'Guggenheim and Bilbao',tags:['rest day'],pics:['guggenheim','bilbao','euskalduna'],
+  body:'<p>The Guggenheim (open on Easter Monday in 2024 and 2026; €15, book a timed slot), the reopened Fine Arts Museum (€12), the Ribera market bars and the Artxanda funicular for the view at sunset.</p><p><b>For keen walkers:</b> the last stage of the Camino del Norte into Bilbao. Euskotren out to Lezama, then 11 km (about 3¼ h) back over Monte Avril, past the Begoña basilica and down the steps into the old town, finishing at the cathedral of Santiago. Back for a late lunch and the Guggenheim.</p>',
+  eat:'Many restaurants close on Mondays: Harrobia and Sorginzulo open daily. Book.',sleep:'Sercotel Arenal'},
+ {k:'tue',date:'Tue 30 March',title:'Fly home',tags:['travel'],pics:['airport'],
+  body:'<p>Bus A3247 to the airport (€5) for the easyJet flight to Edinburgh.</p>',eat:'Breakfast at a café; hotel breakfast is €11.50.',sleep:'Home'}];
+
+const EVROWS=[
+ ['Fri 26','Hondarribia','Passion service and descent from the cross, 17:00; Procession of Silence, about 18:00','Free. Moved inside the church if it rains heavily, as in 2024.'],
+ ['Sun 28','Bilbao','Procession of Light and Resurrection, 13:00, from the cathedral','Free. The only one of Bilbao\'s 14 processions on our dates.']];
+const THEATRES=[
+ {name:'Teatro Arriaga',city:'Bilbao',lat:43.2585,lon:-2.9250,day:'sun',open:'1890',what:'Bilbao\'s main stage, modelled on the Paris Opera, on the river by the old town. 50-minute guided tours go behind the scenes and show costumes (about €5).',when:'Next door to our hotel. Tours run on Saturdays and Sundays when the stage schedule allows, so possibly Sun 28.'},
+ {name:'Teatro Campos Elíseos',city:'Bilbao',lat:43.25964,lon:-2.93144,day:'mon',open:'1902',what:'The best Art Nouveau building in the Basque Country, nicknamed the "bombonera". Horseshoe-plan Italian-style auditorium; the façade by Jean Baptiste Darroquy has ceramics by Daniel Zuloaga.',when:'Mon 29, 10 min walk from the hotel on the way to the Guggenheim. Façade at any time; inside only for a show.'},
+ {name:'Palacio Euskalduna',city:'Bilbao',lat:43.2669,lon:-2.9447,day:'mon',open:'1999',what:'Concert hall and opera house built to look like the last ship from the Euskalduna shipyard on the site. Home of the ABAO opera season and the Bilbao Symphony Orchestra; 2,164-seat auditorium.',when:'Mon 29, on the riverside walk past the Guggenheim. Free guided tours are on Saturdays only.'},
+ {name:'Teatro Victoria Eugenia',city:'San Sebastián',lat:43.3218,lon:-1.9832,day:'sat',open:'1912',what:'Neo-Plateresque sandstone theatre by Francisco de Urcola, 900 seats, a fresco-painted dome by Ignacio Ugarte. Base of the San Sebastián film festival.',when:'Sat 27 evening or Sun 28 morning, 3 min from Pensión Garibai.'},
+ {name:'Teatro Principal',city:'San Sebastián',lat:43.3232,lon:-1.9862,day:'sat',open:'1843',what:'The city\'s oldest theatre, on Calle Mayor in the old town; the present classical building dates from 1930. 576 seats, plays and film.',when:'Sat 27 evening, in the middle of the pintxos streets.'},
+ {name:'Kursaal',city:'San Sebastián',lat:43.3247,lon:-1.9785,day:'sat',open:'1999',what:'Two translucent glass blocks by Rafael Moneo at the mouth of the river; concert hall and festival venue.',when:'Sat 27, at the end of the walk on Zurriola beach.'}];
+const COST=[['Flights, return (assumption)','120–260'],['Large cabin bag (optional)','0–50'],['5 nights, hotels and tourist tax','210–375'],['Trains, buses, boats, local','45–72'],['Food and drink','210–315'],['Sights','22–40'],['Total, economy','610–1,110'],['Total with a cider house, Casa Cámara lunch and cabin bag','700–1,160']];
+const SLEEP=[['Thu 25','Hôtel Alcyon, Biarritz','3-star, centre, 15 rooms'],['Fri 26','Hotel Palacio Obispo, Hondarribia','Inside the walls, near the procession'],['Sat 27','Pensión Garibai, San Sebastián','12 rooms, by the old town; ask for an interior room'],['Sun 28, Mon 29','Sercotel Arenal, Bilbao','36 rooms, 80 m from Plaza Nueva']];
+const PLAN=[['By 10 Dec 2026','Peter and Dianne book flights, train and one refundable room per stop, plus spare rooms at Hondarribia and San Sebastián'],['15 Jan 2027','Others confirm and book flights and train; spare rooms released'],['Late Jan','Cider house, group dinners, Guggenheim slot'],['Feb','2027 Easter programmes and coach times out'],['Mid-March','Check path closures and boat hours; buy poles in France']];
+
+/* ---------- tables ---------- */
+const $=s=>document.querySelector(s);
+$('#evrows').innerHTML=EVROWS.map(r=>`<tr><td data-l="Day" style="white-space:nowrap">${r[0]}</td><td data-l="Where">${r[1]}</td><td data-l="What">${r[2]}</td><td data-l="Notes">${r[3]}</td></tr>`).join('');
+$('#costrows').innerHTML=COST.map((r,i)=>`<tr${i>5?' style="font-weight:600"':''}><td>${r[0]}</td><td class="n">£${r[1]}</td></tr>`).join('');
+$('#sleeprows').innerHTML=SLEEP.map(r=>`<tr><td data-l="Night" style="white-space:nowrap">${r[0]}</td><td data-l="Hotel">${r[1]}</td><td data-l="Why">${r[2]}</td></tr>`).join('');
+$('#planrows').innerHTML=PLAN.map(r=>`<tr><td style="white-space:nowrap;font-weight:600">${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+
+/* ---------- drawings ---------- */
+function rnd(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
+function houses(x0,y,n,w,r){let o='';for(let i=0;i<n;i++){const x=x0+i*w*1.05,h=w*(0.8+r()*0.5);o+=`<rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="#fff" stroke="#3a3a3a" stroke-width=".6"/><path d="M${x-2} ${y-h} L${x+w/2} ${y-h-w*0.45} L${x+w+2} ${y-h}Z" fill="#b8402e"/><rect x="${x+w*0.18}" y="${y-h*0.7}" width="${w*0.22}" height="${h*0.22}" fill="#c8102e"/><rect x="${x+w*0.6}" y="${y-h*0.7}" width="${w*0.22}" height="${h*0.22}" fill="#1f7a4d"/><line x1="${x}" y1="${y-h*0.4}" x2="${x+w}" y2="${y-h*0.4}" stroke="#c8102e" stroke-width="1.6"/>`}return o}
+function vignette(kind,W,H){
+ const sky=`<defs><linearGradient id="sk${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0e8"/><stop offset="1" stop-color="#e9f5fa"/></linearGradient><linearGradient id="se${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7fa6"/><stop offset="1" stop-color="#0b4f6c"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sk${kind})"/>`;
+ const r=rnd(kind.length*977);let g='';
+ if(kind==='town'){g=`<path d="M0 ${H*0.62} Q${W*0.5} ${H*0.55} ${W} ${H*0.6} V${H} H0Z" fill="url(#se${kind})"/><path d="M${W*0.55} ${H*0.62} q${W*0.08} -${H*0.22} ${W*0.18} -${H*0.08} l${W*0.06} ${H*0.08}Z" fill="#6d6a5e"/><rect x="${W*0.78}" y="${H*0.28}" width="${W*0.035}" height="${H*0.3}" fill="#fff" stroke="#555"/><path d="M${W*0.77} ${H*0.28} h${W*0.055} l-${W*0.027} -${H*0.05}Z" fill="#333"/>${houses(W*0.04,H*0.6,4,W*0.11,r)}`}
+ if(kind==='ridge'){g=`<path d="M0 ${H*0.55} Q${W*0.3} ${H*0.2} ${W*0.55} ${H*0.32} T${W} ${H*0.4} V${H} H0Z" fill="#2f8a5a"/><path d="M0 ${H*0.75} Q${W*0.4} ${H*0.5} ${W} ${H*0.62} V${H} H0Z" fill="#1f6b45"/><path d="M${W*0.05} ${H*0.72} C${W*0.3} ${H*0.5} ${W*0.5} ${H*0.42} ${W*0.95} ${H*0.5}" fill="none" stroke="#c8102e" stroke-width="3" stroke-dasharray="6 5"/><path d="M0 ${H*0.86} H${W} V${H} H0Z" fill="url(#se${kind})"/>`}
+ if(kind==='bay'){g=`<path d="M0 ${H*0.58} H${W} V${H} H0Z" fill="url(#se${kind})"/><path d="M0 ${H*0.58} Q${W*0.12} ${H*0.25} ${W*0.28} ${H*0.58}Z" fill="#2f8a5a"/><path d="M${W*0.72} ${H*0.58} Q${W*0.88} ${H*0.2} ${W} ${H*0.4} V${H*0.58}Z" fill="#2f8a5a"/><ellipse cx="${W*0.5}" cy="${H*0.58}" rx="${W*0.09}" ry="${H*0.07}" fill="#3b7a52"/><path d="M${W*0.1} ${H*0.9} Q${W*0.5} ${H*0.7} ${W*0.9} ${H*0.9}" fill="none" stroke="#f3e6c4" stroke-width="5"/>`}
+ if(kind==='city'){let s='';for(let i=0;i<5;i++){s+=`<path d="M${W*(0.25+i*0.1)} ${H*0.7} C${W*(0.2+i*0.1)} ${H*(0.3+0.06*(i%3))} ${W*(0.4+i*0.08)} ${H*(0.25+0.05*(i%2))} ${W*(0.38+i*0.1)} ${H*0.7}Z" fill="${['#c9d3d9','#aebcc4','#dfe6ea','#9fb0b9','#cfd8dd'][i]}" stroke="#7d8d96"/>`}g=`<path d="M0 ${H*0.72} H${W} V${H} H0Z" fill="url(#se${kind})"/>${s}<path d="M${W*0.05} ${H*0.72} q${W*0.04} -${H*0.18} ${W*0.08} 0" fill="#555"/>`}
+ if(kind==='plane'){g=`<path d="M${W*0.2} ${H*0.6} L${W*0.75} ${H*0.38} L${W*0.82} ${H*0.4} L${W*0.3} ${H*0.66}Z" fill="#fff" stroke="#556"/><path d="M${W*0.48} ${H*0.5} L${W*0.42} ${H*0.3} L${W*0.5} ${H*0.3} L${W*0.6} ${H*0.46}Z" fill="#ff6600"/><path d="M0 ${H*0.85} Q${W*0.5} ${H*0.75} ${W} ${H*0.85} V${H} H0Z" fill="#2f8a5a"/>`}
+ return sky+g}
+function pano(){
+ const s=$('#panosvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const r=rnd(42),sea=H*0.72;let o=`<defs><linearGradient id="psk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${css('--seaf')}"/><stop offset="1" stop-color="${css('--bg')}"/></linearGradient><linearGradient id="pse" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7fa6"/><stop offset="1" stop-color="#0b4f6c"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#psk)"/>`;
+ // far Pyrenees
+ o+=`<path d="M0 ${H*0.5} L${W*0.12} ${H*0.36} L${W*0.2} ${H*0.42} L${W*0.3} ${H*0.3} L${W*0.42} ${H*0.44} L${W*0.55} ${H*0.38} L${W*0.7} ${H*0.46} L${W*0.82} ${H*0.4} L${W} ${H*0.48} V${sea} H0Z" fill="#9fb8c2" opacity=".55"/>`;
+ // Jaizkibel ridge and green hills
+ o+=`<path d="M0 ${H*0.62} Q${W*0.12} ${H*0.56} ${W*0.22} ${H*0.6} L${W*0.3} ${H*0.64} Q${W*0.4} ${H*0.4} ${W*0.5} ${H*0.47} Q${W*0.56} ${H*0.52} ${W*0.62} ${H*0.6} Q${W*0.75} ${H*0.5} ${W*0.86} ${H*0.56} Q${W*0.94} ${H*0.6} ${W} ${H*0.58} V${sea} H0Z" fill="${css('--green')}"/>`;
+ o+=`<rect y="${sea}" width="${W}" height="${H-sea}" fill="url(#pse)"/>`;
+ for(let i=0;i<40;i++){const x=r()*W,y=sea+8+r()*(H-sea-12);o+=`<path d="M${x} ${y} q6 -4 12 0" stroke="#bfe3f2" stroke-width="1.4" fill="none" opacity=".7"/>`}
+ // Biarritz houses + lighthouse (right = east, France)
+ o+=houses(W*0.86,sea,3,Math.max(14,W*0.022),r);
+ o+=`<rect x="${W*0.955}" y="${sea-H*0.2}" width="${W*0.01+3}" height="${H*0.2}" fill="#fff" stroke="#444"/><path d="M${W*0.952} ${sea-H*0.2} h${W*0.016+3} l-${W*0.008+1.5} -${H*0.04}Z" fill="#333"/>`;
+ // Hondarribia walls and tower
+ const hx=W*0.66;o+=`<rect x="${hx}" y="${sea-H*0.08}" width="${W*0.07}" height="${H*0.08}" fill="#c8b48a" stroke="#6b5a3a"/><rect x="${hx+W*0.02}" y="${sea-H*0.2}" width="${W*0.014+4}" height="${H*0.12}" fill="#d8c69c" stroke="#6b5a3a"/><path d="M${hx+W*0.018} ${sea-H*0.2} l${W*0.009+2} -${H*0.05} l${W*0.009+2} ${H*0.05}Z" fill="#6b5a3a"/>`;
+ // San Sebastian bay, island, Urgull
+ const sx=W*0.36;o+=`<path d="M${sx-W*0.05} ${sea} Q${sx+W*0.04} ${sea+H*0.1} ${sx+W*0.13} ${sea}" fill="#f3e6c4"/><ellipse cx="${sx+W*0.04}" cy="${sea+2}" rx="${W*0.025}" ry="${H*0.05}" fill="#2f6b4a"/>${houses(sx-W*0.05,sea-1,4,Math.max(10,W*0.014),r)}`;
+ // Bilbao Guggenheim (left = west)
+ const gx=W*0.06;for(let i=0;i<4;i++){o+=`<path d="M${gx+i*W*0.02} ${sea} C${gx+i*W*0.02-8} ${sea-H*(0.12+0.04*(i%2))} ${gx+i*W*0.02+W*0.04} ${sea-H*0.18} ${gx+i*W*0.02+W*0.035} ${sea}Z" fill="${['#d9e1e5','#b9c7ce','#e8eef1','#a9bac3'][i]}" stroke="#7d8d96"/>`}
+ // route line with stops, east to west
+ const stops=[[W*0.965,'Biarritz','Thu 25'],[W*0.82,'Saint-Jean-de-Luz','Fri 26'],[W*0.69,'Hondarribia','Fri 26'],[W*0.5,'Jaizkibel','Sat 27'],[W*0.39,'San Sebastián','Sat 27'],[W*0.09,'Bilbao','Sun 28–Tue 30']];
+ const ry=sea-H*0.3;const ys=[ry+H*0.05,ry+H*0.1,ry+H*0.02,ry-H*0.12,ry+H*0.04,ry-H*0.04];
+ const d=stops.map((p,i)=>`${i?'L':'M'}${p[0]} ${ys[i]}`).join(' ');
+ o+=`<path id="rt" d="${d}" fill="none" stroke="${css('--red')}" stroke-width="3" stroke-dasharray="${''}"/>`;
+ stops.forEach((p,i)=>{if(W<600&&i===3)return;const y=ys[i],up=i%2===0;o+=`<circle cx="${p[0]}" cy="${y}" r="6" fill="${css('--bg')}" stroke="${css('--red')}" stroke-width="3"/><text x="${p[0]}" y="${up?y-14:y+24}" text-anchor="${i===0?'end':i===stops.length-1?'start':'middle'}">${p[1]}</text><text class="lab" x="${p[0]}" y="${up?y-30:y+40}" text-anchor="${i===0?'end':i===stops.length-1?'start':'middle'}" style="font-weight:400;fill:${css('--mute')}">${p[2]}</text>`});
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)o+=`<circle r="5" fill="${css('--red')}"><animateMotion dur="16s" repeatCount="indefinite"><mpath href="#rt"/></animateMotion></circle>`;
+ s.innerHTML=o}
+
+
+/* ---------- day cards ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#daylist').innerHTML=DAYS.map(d=>{const ps=d.pics.map(k=>PHOTOS[k]);
+ return `<article class="day" id="day-${d.k}"><div class="pic car" data-n="${ps.length}"><div class="track" tabindex="0" aria-label="Photos for ${d.date}">${ps.map((p,i)=>`<figure><img src="${p.src}" alt="${esc(p.alt)}" loading="lazy"><figcaption>${esc(p.cap)}<small>${esc(p.credit)}</small></figcaption></figure>`).join('')}</div>${ps.length>1?`<button type="button" class="cprev" aria-label="Previous photo">‹</button><button type="button" class="cnext" aria-label="Next photo">›</button><span class="cnt">1 / ${ps.length}</span>`:''}</div>
+ <div class="body"><div class="date">${d.date}</div><h3 style="margin:2px 0 8px">${d.title}</h3><div style="margin-bottom:8px">${d.tags.map(t=>`<span class="tag ${t==='walk'||t.includes('mi (')?'walk':''}">${t}</span>`).join('')}</div>${d.body}</div>
+ <div class="side"><h4>Eat</h4><p>${d.eat}</p><h4>Sleep</h4><p>${d.sleep}</p>${d.stage?`<h4>Stage and set</h4><p>${d.stage}</p>`:''}</div></article>`}).join('');
+document.querySelectorAll('.car').forEach(c=>{const t=c.querySelector('.track'),n=+c.dataset.n,cnt=c.querySelector('.cnt');if(n<2)return;
+ const idx=()=>Math.round(t.scrollLeft/t.clientWidth);
+ const go=i=>t.scrollTo({left:((i+n)%n)*t.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ c.querySelector('.cprev').onclick=()=>go(idx()-1);c.querySelector('.cnext').onclick=()=>go(idx()+1);
+ t.addEventListener('click',e=>{if(e.target.tagName==='IMG')go(idx()+1)});
+ t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){go(idx()+1);e.preventDefault()}if(e.key==='ArrowLeft'){go(idx()-1);e.preventDefault()}});
+ t.addEventListener('scroll',()=>{cnt.textContent=`${idx()+1} / ${n}`},{passive:true});});
+
+
+/* ---------- photos ---------- */
+
+const GAL=['biarritz-lighthouse','bidart','guethary','sjdl-port','sjdl','hondarribia-bay','jaizkibel','pilgrim-norte','pasaia-houses','ulia-view','kursaal','constitucion','ss-harbour','concha','pintxos','casco-viejo','plaza-nueva','bilbao','abbadia','pilgrim-galicia'];
+$('#gal').innerHTML=GAL.map(k=>{const p=PHOTOS[k];return `<figure><img src="${p.src}" alt="${esc(p.alt)}" loading="lazy"><figcaption>${esc(p.cap)}<small>${esc(p.credit)}</small></figcaption></figure>`}).join('');
+const gal=$('#gal'),gstep=()=>gal.querySelector('figure').offsetWidth+14;
+$('#g-prev').addEventListener('click',()=>gal.scrollBy({left:-gstep(),behavior:'smooth'}));
+$('#g-next').addEventListener('click',()=>gal.scrollBy({left:gstep(),behavior:'smooth'}));
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){gal.scrollBy({left:gstep()});e.preventDefault()}if(e.key==='ArrowLeft'){gal.scrollBy({left:-gstep()});e.preventDefault()}});
+const fig=(id,k)=>{const p=PHOTOS[k],el=document.getElementById(id);if(el&&p)el.innerHTML=`<img src="${p.src}" alt="${esc(p.alt)}" loading="lazy"><figcaption>${esc(p.cap)}. ${esc(p.credit)}</figcaption>`};
+fig('ph-procession','bilbao-procession');fig('ph-cathedral2','procession');fig('ph-paso','paso');fig('ph-kursaal','kursaal');fig('ph-pilgrim','pasaia');fig('ph-fog','ulia-view');fig('ph-th1','arriaga');fig('ph-th2','arriaga-stage');fig('ph-th3','victoriaeugenia');fig('ph-th4','euskalduna');fig('ph-sjdlch','sjdl-church');
+$('#credits').innerHTML='Photos from Wikimedia Commons and Flickr under the licences shown: '+Object.values(PHOTOS).map(p=>`<a href="${esc(p.link)}">${esc(p.cap)}</a> (${esc(p.credit)})`).join('; ')+'.';
+
+/* ---------- Camino inset ---------- */
+const CN=[['Irun',-1.79,43.34],['San Sebastián',-1.98,43.32],['Bilbao',-2.93,43.26],['Santander',-3.81,43.46],['Llanes',-4.75,43.42],['Gijón',-5.66,43.54],['Avilés',-5.92,43.55],['Luarca',-6.54,43.54],['Ribadeo',-7.04,43.53],['Mondoñedo',-7.36,43.43],['Vilalba',-7.68,43.30],['Sobrado',-8.03,43.04],['Arzúa',-8.16,42.93],['Santiago',-8.54,42.88]];
+function inset(){const s=$('#inset'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const x0=-9.5,x1=-1.2,y0=42.45,y1=43.95,k=Math.cos(43.2*Math.PI/180);
+ const sc=Math.min(W/((x1-x0)*k),H/(y1-y0)),ox=(W-(x1-x0)*k*sc)/2,oy=(H-(y1-y0)*sc)/2;const P=(lo,la)=>[ox+(lo-x0)*k*sc,oy+(y1-la)*sc];
+ const ring=r=>r.map((c,i)=>{const q=P(c[0],c[1]);return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join('')+'Z';
+ const polys=INSET.type==='Polygon'?[INSET.coordinates]:INSET.coordinates;
+ let o=`<rect width="${W}" height="${H}" fill="${css('--seaf')}" rx="8"/><path d="${polys.map(pl=>pl.map(ring).join('')).join('')}" fill="${css('--land')}" stroke="${css('--line')}"/>`;
+ const line=CN.map((c,i)=>{const q=P(c[1],c[2]);return (i?'L':'M')+q[0]+' '+q[1]}).join('');o+=`<path d="${line}" fill="none" stroke="#e0a800" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7"/>`;
+ const ours=[[-1.56,43.48],[-1.79,43.36],[-1.98,43.32],[-2.93,43.26]].map((c,i)=>{const q=P(c[0],c[1]);return (i?'L':'M')+q[0]+' '+q[1]}).join('');o+=`<path d="${ours}" fill="none" stroke="${css('--red')}" stroke-width="5" stroke-linecap="round"/>`;
+ const show=W<480?['Bilbao','Santander','Gijón','Santiago','Irun']:['Irun','Bilbao','Santander','Gijón','Ribadeo','Arzúa','Santiago'];
+ CN.forEach(c=>{if(!show.includes(c[0]))return;const q=P(c[1],c[2]);const end=c[0]==='Irun';o+=`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="${css('--ink')}"/><text x="${q[0]+(end?6:0)}" y="${q[1]+(c[0]==='Santiago'?18:-9)}" text-anchor="${end?'start':'middle'}" style="font-weight:${c[0]==='Santiago'?700:400}">${c[0]}</text>`});
+ const b=P(-1.56,43.48);o+=`<text x="${Math.min(b[0],W-8)}" y="${b[1]-10}" text-anchor="end">Biarritz</text><text x="${P(-5.2,42.75)[0]}" y="${P(-5.2,42.75)[1]}" text-anchor="middle" style="fill:${css('--mute')}">about 820 km, 5 weeks on foot</text>`;
+ s.innerHTML=o}
+const insetRO=new ResizeObserver(inset);insetRO.observe($('#inset'));redraws.push(inset);
+
+/* ---------- profiles ---------- */
+function profile(svg,parts){
+ const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const m={l:44,r:12,t:26,b:30};
+ let off=0;const segs=parts.map((p,i)=>{const s={pts:p.profile.map(q=>[q[0]+off,q[1]]),stops:p.stops.map(st=>({...st,x:st.km+off}))};off+=p.profile[p.profile.length-1][0]+(i<parts.length-1?0.4:0);return s});
+ const X=off,Y=Math.max(...segs.flatMap(s=>s.pts.map(q=>q[1])))*1.15;
+ const x=v=>m.l+(W-m.l-m.r)*v/X,y=v=>H-m.b-(H-m.t-m.b)*v/Y;
+ let o='';const step=Y>400?200:Y>150?50:25;for(let v=0;v<=Y;v+=step){o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${y(v)+5}" text-anchor="end" style="fill:${css('--mute')}">${v}</text>`}
+ const mstep=W<520?4:2;for(let v=0;v<=X*0.621371;v+=mstep){o+=`<text x="${x(v/0.621371)}" y="${H-8}" text-anchor="middle" style="fill:${css('--mute')}">${v} mi</text>`}
+ segs.forEach(s=>{const d=s.pts.map((q,i)=>`${i?'L':'M'}${x(q[0]).toFixed(1)} ${y(q[1]).toFixed(1)}`).join(' ');o+=`<path d="${d} L${x(s.pts[s.pts.length-1][0])} ${y(0)} L${x(s.pts[0][0])} ${y(0)}Z" fill="${css('--red')}" opacity=".18"/><path d="${d}" fill="none" stroke="${css('--red')}" stroke-width="2.5"/>`});
+ const labs=segs.flatMap(s=>s.stops.filter(st=>st.show));let lastx=-99;
+ let kk=0;labs.forEach((st,i)=>{const px=x(st.x),seg=segs.find(s=>s.stops.includes(st));const e=seg.pts.reduce((a,q)=>Math.abs(q[0]-st.x)<Math.abs(a[0]-st.x)?q:a)[1];const py=y(e);
+  if(px-lastx<(W<520?40:50))return;lastx=px;const dy=(kk++%2)?28:10;o+=`<circle cx="${px}" cy="${py}" r="4" fill="${css('--sea')}"/><line x1="${px}" x2="${px}" y1="${py-4}" y2="${py-dy+4}" stroke="${css('--mute')}"/><text x="${px}" y="${py-dy}" text-anchor="${px>W-80?'end':px<80?'start':'middle'}">${st.show}</text>`});
+ o+=`<text x="${m.l}" y="14" style="fill:${css('--mute')}">metres</text>`;svg.innerHTML=o};
+ const ro=new ResizeObserver(draw);ro.observe(svg);redraws.push(draw)}
+const lab=(w,names)=>({...w,stops:w.stops.map(s=>({...s,show:names[s.name]||''}))});
+profile($('#pf1'),[lab(W.fri,{'Bidart':'Bidart','Guéthary port':'Guéthary','Saint-Jean-de-Luz station':'St-Jean-de-Luz'})]);
+profile($('#pf2'),[lab(W.sat1,{'Guadalupe sanctuary':'Guadalupe','Jaizkibel summit':'Jaizkibel','Pasai Donibane':'Pasai Donibane'}),lab(W.sat2,{'Monte Ulía':'Ulia','San Sebastián (Pensión Garibai)':'San Sebastián'})]);
+
+/* ---------- map ---------- */
+if(window.L){
+ const map=L.map('map',{zoomSnap:0.25,maxZoom:14,minZoom:7,attributionControl:true,scrollWheelZoom:false});
+ map.attributionControl.setPrefix('').addAttribution('© Natural Earth, © OpenStreetMap contributors');
+ map.createPane('land').style.zIndex=350;map.createPane('relief').style.zIndex=380;map.getPane('relief').style.pointerEvents='none';
+ L.geoJSON(LAND.land,{pane:'land',renderer:L.svg({pane:'land'}),style:{color:css('--line'),weight:1,fillColor:css('--land'),fillOpacity:1},interactive:false}).addTo(map);
+ L.imageOverlay('img/hillshade.png',HS.bounds,{pane:'relief',interactive:false,opacity:.5}).addTo(map);
+ L.geoJSON(LAND.border,{style:{color:css('--mute'),weight:1.2,dashArray:'2 4'},interactive:false}).addTo(map);
+ const cam=L.layerGroup().addTo(map);L.polyline(CAMINO,{color:'#e0a800',weight:4,dashArray:'1 7',lineCap:'round',opacity:.95}).bindTooltip('Way of St James: Voie de la Côte (France), Camino del Norte (Spain)').addTo(cam);
+ const labels=L.layerGroup().addTo(map);TOWNS.forEach(t=>L.marker([t[1],t[2]],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="tl ${t[3]}">${t[0]}</span>`,iconSize:[0,0],iconAnchor:[-6,8]})}).addTo(labels));
+ const groups={thu:L.layerGroup(),fri:L.layerGroup(),sat:L.layerGroup(),sun:L.layerGroup(),mon:L.layerGroup(),tue:L.layerGroup()};
+ const col={train:css('--sea'),boat:css('--green'),coach:css('--mute')};
+ TRANSFERS.forEach(t=>L.polyline(t.pts,{color:col[t.kind],weight:3,dashArray:'6 6'}).bindTooltip(t.label).addTo(groups[t.day]));
+ [['fri',W.fri],['sat',W.sat1],['sat',W.sat2]].forEach(([d,w])=>w.stops.forEach(st=>L.circleMarker([st.lat,st.lon],{radius:3,color:css('--red'),fillColor:css('--bg'),fillOpacity:1,weight:2}).bindTooltip(st.name).addTo(groups[d])));
+ [['fri',W.fri],['sat',W.sat1],['sat',W.sat2]].forEach(([d,w])=>L.polyline(w.line,{color:css('--red'),weight:4}).bindTooltip(`Walk: ${w.stops[0].name} → ${w.stops[w.stops.length-1].name}, ${mi(w.km)} mi (${w.km} km)`).addTo(groups[d]));
+ BASES.forEach(b=>L.circleMarker([b.lat,b.lon],{radius:7+5*b.n,color:css('--sea'),weight:3,fillColor:css('--bg'),fillOpacity:.95}).bindPopup(`<b>${b.name}</b><br>${b.hotel}, ${b.n} night${b.n>1?'s':''}<br>${b.note}`).addTo(groups[b.day]));
+ groups.mon.addLayer(L.circleMarker([BASES[3].lat,BASES[3].lon],{radius:4,opacity:0,fillOpacity:0}));
+ EVENTS.forEach(e=>L.marker([e.lat,e.lon],{icon:L.divIcon({className:'',html:`<div style="width:16px;height:16px;transform:rotate(45deg);background:${css('--red')};border:2px solid ${css('--bg')}"></div>`,iconSize:[16,16]})}).bindPopup(`<b>${e.t}</b><br>${e.d}`).addTo(groups[e.day]));
+ THEATRES.forEach(t=>L.marker([t.lat,t.lon],{icon:L.divIcon({className:'',html:`<div style="width:13px;height:13px;border-radius:3px;background:${css('--green')};border:2px solid ${css('--bg')}"></div>`,iconSize:[13,13]})}).bindPopup(`<b>${t.name}</b> (${t.open})<br>${t.what}`).addTo(groups[t.day]));
+ L.polyline([[43.3955,-1.6880],[43.3925,-1.7010],[43.3880,-1.7150],[43.3830,-1.7330],[43.3780,-1.7480]],{color:css('--red'),weight:3,dashArray:'2 6',opacity:.8}).addTo(groups.fri);
+ L.marker([43.3890,-1.7140],{icon:L.divIcon({className:'',html:`<div class="closed">✕</div>`,iconSize:[22,22]})}).bindTooltip('Coast path closed',{permanent:true,direction:'top',offset:[0,-10],className:'closedtip'}).bindPopup('<b>Coast path closed, Socoa to Hendaye</b><br>Shut since April 2025 after landslides weakened the cliffs; no reopening date. We take the train from Saint-Jean-de-Luz to Hendaye (12 min). If it reopens before March 2027, keen walkers could walk on to Hendaye: about 8 mi (13 km) more.').addTo(groups.fri);
+ AIR.forEach((a,i)=>L.marker([a.lat,a.lon],{icon:L.divIcon({className:'',html:`<div style="font:700 18px Barlow;color:${css('--ink')}">✈</div>`,iconSize:[18,18]})}).bindPopup(`<b>${a.t}</b><br>${a.d}`).addTo(groups[i?'tue':'thu']));
+ Object.values(groups).forEach(g=>g.addTo(map));
+ const coast=[[43.22,-2.98],[43.52,-1.52]];
+ const views={all:{label:'Whole trip',b:coast,on:Object.keys(groups)},thu:{label:'Thu 25',b:[[43.4,-1.7],[44.9,-0.6]],on:['thu']},fri:{label:'Fri 26',b:[[43.34,-1.82],[43.5,-1.53]],on:['fri']},sat:{label:'Sat 27',b:[[43.3,-2.0],[43.39,-1.78]],on:['sat']},sun:{label:'Sun 28–Tue 30',b:[[43.22,-2.99],[43.34,-1.95]],on:['sun','mon','tue']},cam:{label:'Way of St James',b:[[43.24,-2.95],[43.5,-1.47]],on:Object.keys(groups)}};
+ const chips=$('#chips');chips.innerHTML=Object.entries(views).map(([k,v])=>`<button type="button" id="v-${k}" data-v="${k}" aria-pressed="${k==='all'}">${v.label}</button>`).join('');
+ const show=k=>{const v=views[k];k==='cam'||k==='all'?map.addLayer(cam):map.removeLayer(cam);Object.entries(groups).forEach(([g,l])=>v.on.includes(g)?map.addLayer(l):map.removeLayer(l));map.fitBounds(v.b,{padding:[16,16],animate:false});zcls();chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k))};
+ chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+ const zcls=()=>{const z=map.getZoom(),c=map.getContainer().classList;c.toggle('z-lo',z<10.5);c.toggle('z-vlo',z<9)};map.on('zoomend viewreset',zcls);
+ map.fitBounds(coast,{padding:[16,16]});zcls();
+ const mapRO=new ResizeObserver(()=>map.invalidateSize());mapRO.observe($('#map'));
+}else{$('#map').innerHTML='<p style="padding:20px">The map could not load. The route: Biarritz → Saint-Jean-de-Luz (walk) → Hondarribia → San Sebastián (walk) → Bilbao.</p>'}
+}
+
+const KIT=[
+['Wear on the plane',['Walking shoes or light boots, broken in, with a grippy sole','Walking trousers (quick-dry, not jeans)','Base layer top','Fleece or light midlayer','Waterproof jacket with hood']],
+['In the pack: walking',['2 quick-dry or merino T-shirts','Long-sleeve base layer','Light insulated or windproof layer for evenings','Waterproof over-trousers (about £15)','3 pairs walking socks, merino if possible','3–4 underwear','Warm hat or buff, light gloves for the ridge','Cap and sunglasses','Pack liner: a dry bag or heavy bin bag']],
+['Saturday extras',['1.5–2 L water each (fill up at Guadalupe)','Snacks for 3–4 hours with no cafés','Walking poles, bought in France','Head torch, in case of a late finish']],
+['Small kit',['Phone with offline map and the route downloaded','Power bank (cabin bag), charger, EU plug adaptor','Blister plasters, tape, painkillers, antiseptic wipes','Your own medicines','Sun cream in 100 ml tubes, lip balm','About €10 in coins for the boats','Pilgrim credencial for stamps']],
+['Evenings in town',['Light town shoes','Smart trousers, dress or skirt','1–2 smart shirts or tops','Scarf or light jumper']],
+['Wash, sleep, documents',['T-shirt to sleep in','Travel wash for sink laundry','Passport; check EU entry rules (EES, ETIAS) in February','GHIC card and travel insurance','Boarding passes on phone','Bank card with no foreign fees']],
+['Leave at home',['Mountain boots: too heavy, not needed','Knives and multi-tools','Poles in the cabin bag from Edinburgh','Jeans and cotton: slow to dry']]];
+{const el=document.getElementById('kitlist');let st={};try{st=JSON.parse(localStorage.getItem('basque-kit')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('basque-kit',JSON.stringify(st))}catch(e){}};
+el.innerHTML=KIT.map((g,gi)=>`<div class="panel"><h3>${g[0]}<span class="n" id="kn${gi}"></span></h3><ul>${g[1].map((t,ti)=>{const id=`k${gi}-${ti}`;return `<li><label><input type="checkbox" id="${id}"${gi<6&&st[id]?' checked':''}><span>${t}</span></label></li>`}).join('')}</ul></div>`).join('');
+const cnt=()=>KIT.forEach((g,gi)=>{if(gi>5)return;const n=g[1].filter((_,ti)=>st[`k${gi}-${ti}`]).length;document.getElementById('kn'+gi).textContent=`${n}/${g[1].length}`});
+KIT[6][1].forEach((_,ti)=>{const c=document.getElementById(`k6-${ti}`);c.parentElement.parentElement.innerHTML=`<span>✕ ${KIT[6][1][ti]}</span>`});
+el.addEventListener('change',e=>{if(e.target.type!=='checkbox')return;st[e.target.id]=e.target.checked;save();cnt()});cnt();}
+</script>
+</body>
+</html>

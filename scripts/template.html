@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basque Coast Easter Walk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>/*LEAFLETCSS*/</style>
+<style>
+/* VOICE everyday invitation to friends: warm, factual, honest about the hard day
+   IDEA a walker's coast strip: one line of stops from France into Spain, dated like stamps in a pilgrim credential
+   PICTURE full-bleed photo from Jaizkibel over the border estuary
+   COLOUR white ground, Biscay blue sea, Basque red for route and events, hill green; night is deep sea
+   TYPE Barlow Condensed 700 for titles and figures + Barlow for text
+   LAYOUT laptop: title over full-bleed panorama, figures row beneath; phone: title, panorama, figures stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1a22);--ink:light-dark(#10232c,#e8f0f2);--mute:light-dark(#4d626b,#9fb3ba);--sea:light-dark(#0b4f6c,#3d9cc4);--seaf:light-dark(#d6e9f1,#0e2c3a);--red:light-dark(#c8102e,#ff5a6e);--green:light-dark(#1f7a4d,#5cc28a);--line:light-dark(#d8e2e6,#21414f);--card:light-dark(#f4f8f9,#0f2530);--land:light-dark(#eef1e6,#1d3330)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,6vw,64px)}h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}h3{font-size:24px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--sea)}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px 18px;overflow-x:auto;padding:12px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:6px 0}
+nav a:first-child{font-family:"Barlow Condensed";font-size:20px;color:var(--red);margin-right:8px}
+.hero{padding:clamp(24px,4vw,48px) max(5vw,16px) 0;background:linear-gradient(var(--seaf),var(--bg))}
+.hero p.lead{font-size:clamp(18px,2vw,21px);margin-top:12px}
+.herophoto{position:relative;height:clamp(240px,36vw,460px);margin:18px calc(-1*max(5vw,16px)) 0}.herophoto img{width:100%;height:100%;object-fit:cover;object-position:50% 85%;display:block}.herophoto figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px max(5vw,16px) 8px;background:linear-gradient(transparent,rgba(0,0,0,.55));font-size:13px;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}.herophoto figcaption a{color:#fff}
+.pano svg{position:absolute;inset:0;width:100%;height:100%}
+.pano text{font:600 14px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:14px;padding-block:20px}
+.figs div{border-top:3px solid var(--sea);padding-top:8px}
+.figs b{display:block;font:700 clamp(28px,3.4vw,40px)/1 "Barlow Condensed";white-space:nowrap}
+.figs span{color:var(--mute);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.panel h3{margin-bottom:8px}
+ul{padding-left:20px;margin:0 0 12px}li{margin:3px 0}
+.mapband{background:var(--seaf)}
+#map{height:clamp(380px,60vh,620px);border-radius:10px;border:1px solid var(--line);background:var(--seaf)}
+.leaflet-container{background:var(--seaf);font:15px Barlow,sans-serif}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{font:600 15px Barlow;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--sea);background:var(--bg);color:var(--sea);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--sea);color:var(--bg)}
+.chips button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:14px;margin-top:10px}
+.key i{display:inline-block;width:26px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.days{display:grid;gap:18px}
+.day{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,240px);gap:20px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.day .pic{position:relative;min-height:200px;background:var(--seaf)}
+.day .pic svg,.day .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.day .pic small{position:absolute;left:6px;bottom:4px;font-size:11px;color:#fff;text-shadow:0 0 3px #000;max-width:95%}
+.day .body{padding:16px 0}
+.day .date{font:700 22px "Barlow Condensed";color:var(--red)}
+.day .side{padding:16px 18px 16px 0;font-size:15px}
+.day .side h4{margin:0 0 4px;font-size:15px;color:var(--mute);font-weight:600}
+.tag{display:inline-block;font-weight:600;font-size:14px;padding:2px 10px;border-radius:12px;background:var(--sea);color:var(--bg);margin-right:6px}
+.tag.walk{background:var(--red)}
+.fig{position:relative;min-height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:14px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.join{background:var(--sea);color:#fff}
+.join a{color:#fff}.join .panel{background:color-mix(in srgb,#fff 10%,transparent);border-color:color-mix(in srgb,#fff 30%,transparent)}
+.tl{font:600 13px Barlow,sans-serif;color:var(--ink);white-space:nowrap;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 3px var(--bg)}.tl.big{font-size:15px;font-weight:700}.tl.feat{font-style:italic;font-weight:400;color:var(--mute)}.tl.ctry{font:700 15px 'Barlow Condensed';letter-spacing:.2em;color:var(--mute)}.z-lo .tl.small,.z-lo .tl.feat{display:none}.z-vlo .tl:not(.big):not(.ctry){display:none}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:8px}.tgrid .ph img{aspect-ratio:3/2}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gal figure{flex:0 0 min(78vw,420px);margin:0;scroll-snap-align:start}
+.gal img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;display:block;background:var(--card)}
+.gal figcaption{font-size:15px;margin-top:6px}.gal figcaption small{display:block;color:var(--mute);font-size:13px}
+.ph{margin:0 0 16px}.ph img{width:100%;border-radius:8px;display:block;aspect-ratio:16/9;object-fit:cover}.ph figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.day{grid-template-columns:minmax(0,1fr)}.day .body{padding:0 18px}.day .side{padding:0 18px 18px}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;display:flex;gap:12px;justify-content:space-between}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600}.pano text.lab{display:none}}
+.kit{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:16px}.kit .panel{background:var(--bg)}.kit ul{list-style:none;padding:0;margin:0}.kit li{margin:0}.kit label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}.kit input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--sea)}.kit input:checked+span{color:var(--mute);text-decoration:line-through}.kit .n{float:right;color:var(--mute);font:600 14px Barlow}
+.car{min-height:280px}.car .track{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.car .track::-webkit-scrollbar{display:none}.car figure{flex:0 0 100%;margin:0;position:relative;scroll-snap-align:start}.car img{cursor:pointer}.car figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 8px;font-size:13.5px;line-height:1.3;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65))}.day .car figcaption small{position:static;max-width:none;text-shadow:none;display:block;font-size:11px;opacity:.85;margin-top:2px}.car button{position:absolute;top:calc(50% - 22px);width:44px;height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.45);color:#fff;font:600 26px/1 Barlow;cursor:pointer}.car button:focus-visible{outline:3px solid var(--red)}.car .cprev{left:8px}.car .cnext{right:8px}.car .cnt{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.5);color:#fff;font:600 13px Barlow;padding:2px 8px;border-radius:10px}
+.closed{width:22px;height:22px;border-radius:11px;background:var(--bg);border:2px solid var(--red);color:var(--red);font:700 13px/18px Barlow;text-align:center}.leaflet-tooltip.closedtip{background:var(--red);color:#fff;border:0;font:600 13px Barlow;padding:2px 8px}.leaflet-tooltip.closedtip::before{border-top-color:var(--red)}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a href="#top">Biarritz → Bilbao</a><a href="#camino">The Camino</a><a href="#map-sec">Map</a><a href="#days">Day by day</a><a href="#walks">The walks</a><a href="#easter">Easter</a><a href="#practical">Practical</a><a href="#kit">Kit</a><a href="#join">Join us</a></div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<h1>Biarritz to Bilbao, Easter 2027</h1>
+<p class="lead">Two days walking the Basque coast from France into Spain, Holy Week processions in Hondarribia and Bilbao, and pintxos every evening. Thursday 25 to Tuesday 30 March 2027.</p>
+<figure class="herophoto"><img src="img/hero.jpg" alt="View from Mount Jaizkibel over Hondarribia, the Bidasoa estuary and the French coast"><figcaption>From Jaizkibel on Saturday morning, back over Hondarribia and the river border to Hendaye and France. Photo: <a href="https://commons.wikimedia.org/wiki/File:Hendaia_jaizkibeldik.jpg">mikelo</a>, CC BY-SA 2.0</figcaption></figure>
+<div class="figs">
+<div><b>5 nights</b><span>4 towns, 2 countries</span></div>
+<div><b>27 mi</b><span>(43 km) walked over 2 days</span></div>
+<div><b>1,270 m</b><span>total climb, mostly on Saturday</span></div>
+<div><b>2</b><span>Holy Week processions</span></div>
+<div><b>£700–1,160</b><span>per person sharing a double</span></div>
+</div>
+</div></header>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>Why walk the pilgrim route at Easter</h2>
+<p>The Way of St James is a Christian pilgrimage, and Holy Week is the most important week of the Christian year. Walking the route in Holy Week puts the two together: we walk the coast as pilgrims do, on the days the towns take their carved figures out of the churches and carry them through the streets.</p>
+<p><b>Good Friday, Hondarribia.</b> We walk the French coast in the morning and cross the river by boat in time for the 17:00 service in the parish church, where the figure of Christ is taken down from the cross. Then the Procession of Silence carries seven pasos, wooden sculptures from the 14th to 17th centuries, slowly through the walled old town. As the name says, it moves in silence.</p>
+<p><b>Easter Sunday, Bilbao.</b> At 13:00 all nine brotherhoods leave the cathedral of Santiago, the saint the pilgrim route leads to, for the Procession of Light and Resurrection. Bilbao has held Holy Week processions since 1554; in 2026 more than 4,300 people in robes carried or walked with 36 pasos.</p>
+<p>So we see the week in the order it is meant to be seen: mourning on Friday, the walk on Saturday, celebration on Sunday. You do not need to be religious. These are public street events, and for anyone interested in theatre they are staging on a large scale.</p>
+<p>Around that: the coast path from France into Spain, crossed by a seven-minute boat; San Sebastián and Bilbao, two of the best places in Europe to eat; and cider-house season. Five nights, cabin bags, direct flights. Come with us if it suits you.</p>
+</div>
+<div class="panel">
+<h3>How hard is it? Less than it looks</h3>
+<ul>
+<li><b>Two walking days, the rest is towns.</b> Both days are on waymarked paths and tracks. No scrambling, no map-reading beyond following the marks and a phone map.</li>
+<li><b>Friday is gentle:</b> 11.7 mi (18.8 km) of coast path, mostly level, with cafés every hour or two. Bus or train back from Bidart, Guéthary or Saint-Jean-de-Luz if anyone has had enough.</li>
+<li><b>Saturday is the one long day:</b> 15.3 mi (24.6 km) with 883 m of climbing. Taken slowly with stops it is 9–10 hours. Regular walkers manage it; poles help on the descents.</li>
+<li><b>Every part of Saturday can be cut:</b> take the lower forest track instead of the ridge (less climb); stop at Pasai Donibane (11 mi) and take the bus; or skip the ridge, bus to Pasaia and walk only the cliff path over Ulia (4 mi, 2 h). Or take the bus straight to San Sebastián and meet us for dinner.</li>
+<li><b>Light packs:</b> 5–6 kg plus water. Hotels every night, so no tents, stoves or sleeping bags.</li>
+<li><b>Weather:</b> late March is mild, about 14–15 °C by day. If it is wet or windy on Saturday we take the lower route; the decision point is at Guadalupe, an hour in.</li>
+<li><b>To prepare:</b> two or three 10–12 mile walks with a loaded pack in January and February, in the shoes you will wear.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="camino" style="background:var(--card)"><div class="wrap two">
+<div>
+<h2>On the Way of St James</h2>
+<p>Our route is a short stretch of the Way of St James, the pilgrimage to the apostle's tomb in Santiago de Compostela. On the French side we follow the Voie de la Côte, which runs 41 km from Bayonne cathedral down the coast to Hendaye. Pilgrims then cross the Bidasoa by the same little boat we take.</p>
+<p>In Spain, the walk over Jaizkibel to Pasaia and San Sebastián is the first stage of the Camino del Norte: about 820 km and five weeks from Irun to Santiago, by way of Bilbao, Santander and Gijón. It joins the main Camino Francés at Arzúa, two days short of Santiago. UNESCO added it to the World Heritage List in 2015.</p>
+<p><b>One of the finest stretches of the whole route.</b> Walkers who have done the full Camino del Norte rate the first day from Irun among its most beautiful: the open ridge of Jaizkibel with France behind, the harbour crossing at Pasai Donibane, and the cliff path past the Faro de la Plata lighthouse, which the Spanish Gronze guide calls spectacular, ending above San Sebastián's beaches. That first day is our Saturday.</p>
+<p>Look for scallop shells and yellow arrows on walls and posts. Bilbao's cathedral, where the Easter Sunday procession starts, is dedicated to Santiago himself.</p>
+<div class="two" style="margin-top:14px"><figure class="ph" id="ph-pilgrim"></figure><figure class="ph" id="ph-fog"></figure></div>
+</div>
+<div>
+<div class="fig" style="min-height:210px"><svg id="inset" role="img" aria-label="Map of the Camino del Norte from Irun to Santiago, with our stretch marked"></svg></div>
+<p style="color:var(--mute);font-size:14px;margin-top:6px">Yellow: Camino del Norte, Irun to Santiago. Red: the part we walk or travel.</p>
+<div class="panel" style="margin-top:12px"><h3>Collect the stamps</h3>
+<p>Pilgrims carry a credencial, a folded card stamped at churches, hostels and bars along the way. We can carry one each and collect stamps in Saint-Jean-de-Luz, Hondarribia, Pasai Donibane, San Sebastián and Bilbao cathedral. The Confraternity of Saint James in London issues them; the pilgrim hostel in Irun does too.</p>
+<p style="margin:0">Four days does not earn the Compostela certificate: that needs the last 100 km into Santiago on foot.</p></div>
+</div>
+</div></section>
+
+<section class="band mapband" id="map-sec"><div class="wrap">
+<h2>The route</h2>
+<p>Red lines are walked. Dashed lines are trains, boats and the coach. Circles are where we sleep, sized by nights. Diamonds are the Easter events, green squares the theatres. The yellow dotted line is the pilgrim route. The red ✕ marks the closed cliff path between Saint-Jean-de-Luz and Hendaye. Zoom in for the relief of Jaizkibel and the Pyrenees foothills.</p>
+<div class="chips" id="chips"></div>
+<div id="map" role="region" aria-label="Map of the route"></div>
+<div class="key"><span><i style="border-color:var(--red)"></i>walk</span><span><i style="border-color:var(--sea);border-top-style:dashed"></i>train or bus</span><span><i style="border-color:var(--green);border-top-style:dashed"></i>boat</span><span><i style="border-color:var(--mute);border-top-style:dashed"></i>coach</span><span><b style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--green);vertical-align:middle;margin-right:6px"></b>theatre</span><span><i style="border-color:#e0a800;border-top-style:dotted"></i>Way of St James</span></div>
+</div></section>
+
+<section class="band" id="days"><div class="wrap">
+<h2>Day by day</h2>
+<div class="days" id="daylist"></div>
+<p style="margin-top:14px;color:var(--mute);font-size:14px">Times are from the 2025–26 programmes and timetables; 2027 versions are published in February–March.</p>
+</div></section>
+
+<section class="band" id="photos" style="padding-top:0"><div class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><h2>Along the way</h2><div class="chips" style="margin:0 0 12px"><button type="button" id="g-prev" aria-label="Previous photos">‹ Previous</button><button type="button" id="g-next" aria-label="Next photos">Next ›</button></div></div>
+<div class="gal" id="gal" tabindex="0" aria-label="Photos of places on the route"></div>
+</div></section>
+
+<section class="band" id="walks" style="background:var(--card)"><div class="wrap">
+<h2>The two walking days</h2>
+<p>Height profiles from the routed paths. Saturday's gap is the harbour boat at Pasaia. Saturday is the first stage of the Camino del Norte.</p>
+<div class="two">
+<div><h3>Fri 26: Biarritz → Saint-Jean-de-Luz</h3><p style="color:var(--mute)">11.7 mi (18.8 km), about 390 m of climb, 6–7 h with stops</p><div class="fig"><svg id="pf1"></svg></div></div>
+<div><h3>Sat 27: Hondarribia → San Sebastián</h3><p style="color:var(--mute)">15.3 mi (24.6 km), 883 m of climb, 9–10 h door to door</p><div class="fig"><svg id="pf2"></svg></div></div>
+</div>
+<div class="two" style="margin-top:20px">
+<div class="panel"><h3>Friday notes</h3><ul>
+<li>Waymarked GR8 (white and red). Start 08:00–08:30; the Ilbarritz stretch is on the beach, easiest at low tide.</li>
+<li>Bidart–Guéthary is diverted at Chapelle Saint-Joseph (signed, no end date given).</li>
+<li>Cafés in Bidart, Guéthary and Saint-Jean-de-Luz. Running late at Guéthary by 12:30? Take the train from there.</li>
+<li>Do not walk on to Hendaye: the cliff path from Socoa has been closed since April 2025. Train 12 min, then the boat.</li>
+</ul></div>
+<div class="panel"><h3>Saturday notes</h3><ul>
+<li>Start by 08:00. Fill water at Guadalupe; carry 1.5–2 L each.</li>
+<li>Rule at Guadalupe (1h10 in): cloud, rain or strong wind means the lower forest track, or a taxi or bus to Pasaia and walk only Ulia (about 4 mi, 2 h).</li>
+<li>Steep descents: poles help. Buy cheap ones in France; they are banned from cabin bags at Edinburgh.</li>
+<li>Pasaia motorboat: €1.85 cash on board, every few minutes, 06:30–24:00 on Saturdays.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="easter"><div class="wrap">
+<h2>Easter on the way</h2>
+<div class="two" style="margin-bottom:16px"><figure class="ph" id="ph-procession"></figure><figure class="ph" id="ph-cathedral2"></figure></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Day</th><th>Where</th><th>What</th><th>Notes</th></tr></thead><tbody id="evrows"></tbody></table></div>
+</div></section>
+
+<section class="band" id="practical"><div class="wrap">
+<h2>Practical</h2>
+<div class="two">
+<div>
+<h3 style="margin-bottom:8px">Rough cost per person</h3>
+<p style="color:var(--mute)">Sharing a double. The same at 2, 4 or 6 people: trains and buses beat taxis on every leg, even for six.</p>
+<div class="scroll"><table><thead><tr><th>Item</th><th class="n">£ per person</th></tr></thead><tbody id="costrows"></tbody></table></div>
+<p style="font-size:14px;color:var(--mute);margin-top:8px">Flights are the biggest unknown: 2026 "from" fares were £33–45 each way and Easter will cost more. Not included: insurance, getting to Edinburgh airport.</p>
+</div>
+<div>
+<h3 style="margin-bottom:8px">Accommodation</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Night</th><th>Hotel</th><th>Why</th></tr></thead><tbody id="sleeprows"></tbody></table></div>
+</div>
+</div>
+<div class="two" style="margin-top:24px">
+<div class="panel"><h3>Getting there and back</h3><ul>
+<li><b>Out, Thu 25:</b> easyJet Edinburgh → Bordeaux (flies twice a week; check the Thursday on easyjet.com). Shuttle to Bordeaux Saint-Jean (€9, 30 min), train to Biarritz (about 2 h, €20–40 booked early). Ryanair Edinburgh → Biarritz may run on Thursdays from late March: check first.</li>
+<li><b>Home, Tue 30:</b> easyJet Bilbao → Edinburgh, the first day of the new route (Tue and Sat). Vueling flies Wed and Sat if it changes. Bus to the airport €5.</li>
+<li>Cabin bags only. The free easyJet under-seat bag (45×36×20 cm) takes a soft 25 L pack; a framed 30–40 L pack needs the large cabin bag.</li>
+</ul></div>
+<div class="panel"><h3>Airport rules for the kit</h3><ul>
+<li><b>Walking poles:</b> not allowed in cabin bags at Edinburgh. Buy a cheap pair in France (about €15–30) and leave them behind.</li>
+<li><b>Liquids:</b> Edinburgh allows up to 2 L; Bilbao still applies the 100 ml rule, so keep sun cream in 100 ml tubes.</li>
+<li><b>Knives and multi-tools:</b> leave at home. Power banks go in the cabin bag.</li>
+<li>Full kit list below.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="kit" style="background:var(--card)"><div class="wrap">
+<h2>Kit list</h2>
+<p>Everything fits a 25–35 L pack at 5–6 kg, plus water. Wear the bulky things on the plane. Tick items off as you pack; the ticks stay on your own device.</p>
+<div class="kit" id="kitlist"></div>
+<p style="font-size:14px;color:var(--mute);margin-top:12px">From Camino del Norte walkers' advice, GOV.UK, Edinburgh Airport and AENA rules, and Decathlon prices (2025–26). Starting from nothing, Decathlon kit costs about £200–300; with walking shoes, a waterproof and a pack already, about £20–60 extra.</p>
+</div></section>
+
+<section class="band join" id="join"><div class="wrap two">
+<div>
+<h2>Join us</h2>
+<p>Come for the whole trip: meet us on the Thursday flight from Edinburgh, or in Biarritz that evening.</p>
+<p><b>Tell Peter or Dianne by Friday 15 January 2027.</b> Then book your own flights and train. We are holding refundable rooms at Hondarribia and San Sebastián, the two nights that fill first; Biarritz and Bilbao have bigger hotels with rooms to spare.</p>
+</div>
+<div class="panel"><h3 style="margin-bottom:8px">Booking timeline</h3><div class="scroll"><table><tbody id="planrows"></tbody></table></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>Planned November 2026; everything is provisional until booked. Prices are 2026 guides. Sources include <a href="https://www.tourisme64.com/en/itinerary/bidart/ITIAQU064FS0000W-le-sentier-du-littoral-de-bidart-a-saint-jean-de-luz/">Tourisme 64</a>, <a href="https://www.ffrandonnee.fr/s-informer/actualites/sur-la-cote-basque-le-sentier-du-littoral-est-ferme-entre-socoa-et-hendaye">FFRandonnée</a>, <a href="https://www.gronze.com/etapa/irun/san-sebastian-donostia/al-loro">Gronze</a>, <a href="https://elizagipuzkoa.org/wp-content/uploads/2025/04/Folleto-Semana-Santa-2025.pdf">Hondarribia parish</a>, <a href="https://blog.euskaltel.com/semana-santa-bilbao/">Bilbao Holy Week programme</a>, <a href="https://guggenheim-bilbao.eus/en/hours-and-admission">Guggenheim Bilbao</a>, <a href="https://www.teatroarriaga.eus/el-teatro/visitas-guiadas/?lang=en">Teatro Arriaga</a> and <a href="https://www.easyjet.com/en/news/airline/story/easyjet-announces-18-new-routes-for-summer-2027-including-a-brand-new-destination-from-the-uk">easyJet</a>.</p>
+<p>Coastline © OpenStreetMap contributors and Natural Earth; relief from EU-DEM via OpenTopoData. Paths routed with OpenStreetMap data (© OpenStreetMap contributors), heights from EU-DEM. Illustrations drawn for this page.</p>
+<p id="credits"></p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+{
+const W=/*WALKS*/;
+const LAND=/*LAND*/;
+const PHOTOS=/*PHOTOS*/;
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
+const redraws=[];
+const themeMO=new MutationObserver(()=>redraws.forEach(f=>f()));themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const mi=km=>(km*0.621371).toFixed(1);
+
+/* ---------- data ---------- */
+const HS=/*HS*/;
+const INSET=/*INSET*/;
+const CAMINO=[[43.4925,-1.4750],[43.4832,-1.5586],[43.4370,-1.5930],[43.4250,-1.6100],[43.3880,-1.6634],[43.3630,-1.6990],[43.3445,-1.7730],[43.3390,-1.7890],[43.3745,-1.8295],[43.3550,-1.8650],[43.3350,-1.9000],[43.3260,-1.9280],[43.3240,-1.9320],[43.3290,-1.9590],[43.3197,-1.9836],[43.3080,-2.0300],[43.2780,-2.1270],[43.2840,-2.1700],[43.3030,-2.2040],[43.2960,-2.2560],[43.2950,-2.3530],[43.2680,-2.4970],[43.3170,-2.6780],[43.2730,-2.8330],[43.2590,-2.9230]];
+const TOWNS=[['Bayonne',43.4925,-1.4750,'big'],['Biarritz',43.4832,-1.5586,'big'],['Bidart',43.4370,-1.5930,'small'],['Guéthary',43.4250,-1.6100,'small'],['Saint-Jean-de-Luz',43.3880,-1.6634,'big'],['Hendaye',43.3580,-1.7740,'small'],['Irun',43.3390,-1.7890,'small'],['Hondarribia',43.3640,-1.7930,'big'],['Pasaia',43.3260,-1.9280,'small'],['San Sebastián',43.3197,-1.9836,'big'],['Zarautz',43.2840,-2.1700,'small'],['Getaria',43.3030,-2.2040,'small'],['Gernika',43.3170,-2.6780,'small'],['Bilbao',43.2590,-2.9230,'big'],['Jaizkibel 547 m',43.3449,-1.8590,'feat'],['Ulia',43.3300,-1.9560,'feat'],['Guadalupe',43.3745,-1.8295,'feat'],['Cabo Higuer',43.3925,-1.7920,'feat'],['Bidasoa',43.3500,-1.7700,'feat'],['La Rhune 905 m',43.3090,-1.6350,'feat'],['FRANCE',43.43,-1.45,'ctry'],['SPAIN',43.20,-2.10,'ctry']];
+const BASES=[
+ {id:'biq',name:'Biarritz',hotel:'Hôtel Alcyon',lat:43.4823,lon:-1.5598,n:1,day:'thu',note:'Thu 25. Beach, lighthouse, Rocher de la Vierge.'},
+ {id:'hon',name:'Hondarribia',hotel:'Hotel Palacio Obispo',lat:43.3640,lon:-1.7930,n:1,day:'fri',note:'Fri 26 (Good Friday). Walled old town, Procession of Silence.'},
+ {id:'ss',name:'San Sebastián',hotel:'Pensión Garibai',lat:43.3197,lon:-1.9836,n:1,day:'sat',note:'Sat 27. Old-town pintxos or a cider house.'},
+ {id:'bio',name:'Bilbao',hotel:'Sercotel Arenal',lat:43.2590,lon:-2.9245,n:2,day:'sun',note:'Sun 28 and Mon 29. Easter procession, Guggenheim, Plaza Nueva.'}];
+const TRANSFERS=[
+ {day:'thu',kind:'train',label:'Bordeaux airport → Biarritz: shuttle and train, about 2.5 h',pts:[[44.8283,-0.7156],[44.8256,-0.5560],[44.36,-1.10],[43.75,-1.35],[43.4590,-1.5450],[43.4823,-1.5598]]},
+ {day:'fri',kind:'train',label:'Saint-Jean-de-Luz → Hendaye: train, 12 min (cliff path closed)',pts:[[43.3865,-1.6610],[43.3700,-1.7200],[43.3530,-1.7820]]},
+ {day:'fri',kind:'boat',label:'Hendaye → Hondarribia: boat, 7 min, €1.90',pts:[[43.3530,-1.7820],[43.3720,-1.7830],[43.3680,-1.7930]]},
+ {day:'sat',kind:'boat',label:'Pasai Donibane → San Pedro: motorboat, €1.85',pts:[[43.3260,-1.9280],[43.3240,-1.9320]]},
+ {day:'sun',kind:'coach',label:'San Sebastián → Bilbao: ALSA coach, about 1h15, €7–9',pts:[[43.3170,-1.9770],[43.2800,-2.1700],[43.2300,-2.3500],[43.1800,-2.4700],[43.1700,-2.6300],[43.2400,-2.8400],[43.2610,-2.9490],[43.2590,-2.9245]]},
+ {day:'tue',kind:'train',label:'Bilbao → airport: Bizkaibus A3247, €5',pts:[[43.2590,-2.9245],[43.3011,-2.9106]]}];
+const EVENTS=[
+ {day:'fri',lat:43.3622,lon:-1.7915,t:'Good Friday, Hondarribia',d:'17:00 Passion service and descent from the cross in the parish church; about 18:00 Procession of Silence through the old town.'},
+ {day:'sun',lat:43.2575,lon:-2.9235,t:'Easter Sunday, Bilbao',d:'13:00 Procession of Light and Resurrection from the Catedral de Santiago.'}];
+const AIR=[{lat:44.8283,lon:-0.7156,t:'Bordeaux airport',d:'Thu 25: easyJet from Edinburgh'},{lat:43.3011,lon:-2.9106,t:'Bilbao airport',d:'Tue 30: easyJet to Edinburgh'}];
+
+const DAYS=[
+ {k:'thu',date:'Thu 25 March',title:'Fly out, evening in Biarritz',tags:['travel'],pics:['biarritz','biarritz-lighthouse'],
+  body:'<p>easyJet Edinburgh → Bordeaux, then the airport shuttle and a train down the Landes coast to Biarritz (about 2.5 hours). Evening walk along the Grande Plage to the lighthouse viewpoint, the Rocher de la Vierge footbridge and the old fishermen\'s port.</p>',
+  eat:'Dinner in Biarritz: Chéri Bibi, or sharing plates at La Table des Enfants du Marché.',sleep:'Hôtel Alcyon, centre, 5 min from the beach'},
+ {k:'fri',stage:'Saint-Jean-Baptiste church in Saint-Jean-de-Luz, on the walk: three tiers of carved wooden galleries round a gilded altarpiece; Louis XIV married here in 1660. In Hondarribia the descent from the cross is staged in the church before the procession.',date:'Fri 26 March · Good Friday',title:'Coast path into Spain',tags:['walk','11.7 mi (18.8 km)'],pics:['bidart','guethary','sjdl-port','sjdl','sjdl-church','abbadia','hondarribia-bay','hondarribia'],
+  body:'<p>The GR8 from Biarritz past Ilbarritz and Bidart\'s chapel to Guéthary\'s little port, then the cliff tops at Cenitz and Lafitenia to Saint-Jean-de-Luz. The cliff path on to Hendaye has been closed since April 2025, so it is the train (12 min) to Hendaye and a 7-minute boat across the Bidasoa to Hondarribia.</p><p>17:00 Passion service and descent from the cross; about 18:00 the Procession of Silence through the walled old town.</p>',
+  eat:'Lunch in Guéthary (Getaria takes phone bookings). Evening pintxos on San Pedro Kalea; book a table for six, it is a holiday.',sleep:'Hotel Palacio Obispo, a 14th–15th century palace inside the walls'},
+ {k:'sat',stage:'Moneo\'s glass Kursaal at the end of the walk. The 1912 Victoria Eugenia (painted dome, base of the film festival) and the 1843 Teatro Principal are 3 minutes from the pensión.',date:'Sat 27 March',title:'Walk Hondarribia to San Sebastián, over Jaizkibel',tags:['walk','15.3 mi (24.6 km)'],pics:['jaizkibel','pilgrim-norte','pasaia','pasaia-houses','ulia-view','kursaal','victoriaeugenia','constitucion','pintxos'],
+  body:'<p>Up to the Guadalupe sanctuary, along the open Jaizkibel ridge with views back to France, then the long descent to Pasai Donibane, a one-street fishing village on the harbour. A motorboat crosses to San Pedro for the last cliffs over Ulia and the drop to Zurriola beach.</p><p>Option on the way: Albaola, where a 16th-century whaling ship is being rebuilt by hand (€10).</p>',
+  eat:'Lunch at Casa Cámara over the water in Pasai Donibane. Evening: old-town pintxos (Ganbara, La Cuchara de San Telmo, Borda Berri), or Petritegi cider house (book in January).',sleep:'Pensión Garibai, by the old town'},
+ {k:'sun',stage:'Teatro Arriaga (1890), modelled on the Paris Opera, is next door to the hotel; 50-minute backstage tours (about €5) run some weekends. Check its listings in February for a Sunday or Monday evening show.',date:'Sun 28 March · Easter Sunday',title:'Easter procession in Bilbao',tags:['travel'],pics:['concha','ss-harbour','cathedral','bilbao-procession','plaza-nueva','casco-viejo','arriaga','arriaga-stage'],
+  body:'<p>Clocks go forward overnight. Slow morning round La Concha bay or up Monte Urgull, then the ALSA coach to Bilbao (about 1h15) by 10:30. 13:00 Procession of Light and Resurrection from the Catedral de Santiago, then pintxos on Plaza Nueva.</p>',
+  eat:'Plaza Nueva for lunch (Gure Toki, Café Bar Bilbao). Night out in the old town; Monday is a holiday so it will be busy. Book dinner.',sleep:'Sercotel Arenal, 80 m from Plaza Nueva'},
+ {k:'mon',stage:'On the riverside walk to the Guggenheim: the Art Nouveau Campos Elíseos theatre (1902, outside only) and the ship-shaped Euskalduna opera house (1999). Inside the Guggenheim, Richard Serra\'s walk-through steel The Matter of Time.',date:'Mon 29 March · Easter Monday',title:'Guggenheim and Bilbao',tags:['rest day'],pics:['guggenheim','bilbao','euskalduna'],
+  body:'<p>The Guggenheim (open on Easter Monday in 2024 and 2026; €15, book a timed slot), the reopened Fine Arts Museum (€12), the Ribera market bars and the Artxanda funicular for the view at sunset.</p><p><b>For keen walkers:</b> the last stage of the Camino del Norte into Bilbao. Euskotren out to Lezama, then 11 km (about 3¼ h) back over Monte Avril, past the Begoña basilica and down the steps into the old town, finishing at the cathedral of Santiago. Back for a late lunch and the Guggenheim.</p>',
+  eat:'Many restaurants close on Mondays: Harrobia and Sorginzulo open daily. Book.',sleep:'Sercotel Arenal'},
+ {k:'tue',date:'Tue 30 March',title:'Fly home',tags:['travel'],pics:['airport'],
+  body:'<p>Bus A3247 to the airport (€5) for the easyJet flight to Edinburgh.</p>',eat:'Breakfast at a café; hotel breakfast is €11.50.',sleep:'Home'}];
+
+const EVROWS=[
+ ['Fri 26','Hondarribia','Passion service and descent from the cross, 17:00; Procession of Silence, about 18:00','Free. Moved inside the church if it rains heavily, as in 2024.'],
+ ['Sun 28','Bilbao','Procession of Light and Resurrection, 13:00, from the cathedral','Free. The only one of Bilbao\'s 14 processions on our dates.']];
+const THEATRES=[
+ {name:'Teatro Arriaga',city:'Bilbao',lat:43.2585,lon:-2.9250,day:'sun',open:'1890',what:'Bilbao\'s main stage, modelled on the Paris Opera, on the river by the old town. 50-minute guided tours go behind the scenes and show costumes (about €5).',when:'Next door to our hotel. Tours run on Saturdays and Sundays when the stage schedule allows, so possibly Sun 28.'},
+ {name:'Teatro Campos Elíseos',city:'Bilbao',lat:43.25964,lon:-2.93144,day:'mon',open:'1902',what:'The best Art Nouveau building in the Basque Country, nicknamed the "bombonera". Horseshoe-plan Italian-style auditorium; the façade by Jean Baptiste Darroquy has ceramics by Daniel Zuloaga.',when:'Mon 29, 10 min walk from the hotel on the way to the Guggenheim. Façade at any time; inside only for a show.'},
+ {name:'Palacio Euskalduna',city:'Bilbao',lat:43.2669,lon:-2.9447,day:'mon',open:'1999',what:'Concert hall and opera house built to look like the last ship from the Euskalduna shipyard on the site. Home of the ABAO opera season and the Bilbao Symphony Orchestra; 2,164-seat auditorium.',when:'Mon 29, on the riverside walk past the Guggenheim. Free guided tours are on Saturdays only.'},
+ {name:'Teatro Victoria Eugenia',city:'San Sebastián',lat:43.3218,lon:-1.9832,day:'sat',open:'1912',what:'Neo-Plateresque sandstone theatre by Francisco de Urcola, 900 seats, a fresco-painted dome by Ignacio Ugarte. Base of the San Sebastián film festival.',when:'Sat 27 evening or Sun 28 morning, 3 min from Pensión Garibai.'},
+ {name:'Teatro Principal',city:'San Sebastián',lat:43.3232,lon:-1.9862,day:'sat',open:'1843',what:'The city\'s oldest theatre, on Calle Mayor in the old town; the present classical building dates from 1930. 576 seats, plays and film.',when:'Sat 27 evening, in the middle of the pintxos streets.'},
+ {name:'Kursaal',city:'San Sebastián',lat:43.3247,lon:-1.9785,day:'sat',open:'1999',what:'Two translucent glass blocks by Rafael Moneo at the mouth of the river; concert hall and festival venue.',when:'Sat 27, at the end of the walk on Zurriola beach.'}];
+const COST=[['Flights, return (assumption)','120–260'],['Large cabin bag (optional)','0–50'],['5 nights, hotels and tourist tax','210–375'],['Trains, buses, boats, local','45–72'],['Food and drink','210–315'],['Sights','22–40'],['Total, economy','610–1,110'],['Total with a cider house, Casa Cámara lunch and cabin bag','700–1,160']];
+const SLEEP=[['Thu 25','Hôtel Alcyon, Biarritz','3-star, centre, 15 rooms'],['Fri 26','Hotel Palacio Obispo, Hondarribia','Inside the walls, near the procession'],['Sat 27','Pensión Garibai, San Sebastián','12 rooms, by the old town; ask for an interior room'],['Sun 28, Mon 29','Sercotel Arenal, Bilbao','36 rooms, 80 m from Plaza Nueva']];
+const PLAN=[['By 10 Dec 2026','Peter and Dianne book flights, train and one refundable room per stop, plus spare rooms at Hondarribia and San Sebastián'],['15 Jan 2027','Others confirm and book flights and train; spare rooms released'],['Late Jan','Cider house, group dinners, Guggenheim slot'],['Feb','2027 Easter programmes and coach times out'],['Mid-March','Check path closures and boat hours; buy poles in France']];
+
+/* ---------- tables ---------- */
+const $=s=>document.querySelector(s);
+$('#evrows').innerHTML=EVROWS.map(r=>`<tr><td data-l="Day" style="white-space:nowrap">${r[0]}</td><td data-l="Where">${r[1]}</td><td data-l="What">${r[2]}</td><td data-l="Notes">${r[3]}</td></tr>`).join('');
+$('#costrows').innerHTML=COST.map((r,i)=>`<tr${i>5?' style="font-weight:600"':''}><td>${r[0]}</td><td class="n">£${r[1]}</td></tr>`).join('');
+$('#sleeprows').innerHTML=SLEEP.map(r=>`<tr><td data-l="Night" style="white-space:nowrap">${r[0]}</td><td data-l="Hotel">${r[1]}</td><td data-l="Why">${r[2]}</td></tr>`).join('');
+$('#planrows').innerHTML=PLAN.map(r=>`<tr><td style="white-space:nowrap;font-weight:600">${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+
+/* ---------- drawings ---------- */
+function rnd(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
+function houses(x0,y,n,w,r){let o='';for(let i=0;i<n;i++){const x=x0+i*w*1.05,h=w*(0.8+r()*0.5);o+=`<rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="#fff" stroke="#3a3a3a" stroke-width=".6"/><path d="M${x-2} ${y-h} L${x+w/2} ${y-h-w*0.45} L${x+w+2} ${y-h}Z" fill="#b8402e"/><rect x="${x+w*0.18}" y="${y-h*0.7}" width="${w*0.22}" height="${h*0.22}" fill="#c8102e"/><rect x="${x+w*0.6}" y="${y-h*0.7}" width="${w*0.22}" height="${h*0.22}" fill="#1f7a4d"/><line x1="${x}" y1="${y-h*0.4}" x2="${x+w}" y2="${y-h*0.4}" stroke="#c8102e" stroke-width="1.6"/>`}return o}
+function vignette(kind,W,H){
+ const sky=`<defs><linearGradient id="sk${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0e8"/><stop offset="1" stop-color="#e9f5fa"/></linearGradient><linearGradient id="se${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7fa6"/><stop offset="1" stop-color="#0b4f6c"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sk${kind})"/>`;
+ const r=rnd(kind.length*977);let g='';
+ if(kind==='town'){g=`<path d="M0 ${H*0.62} Q${W*0.5} ${H*0.55} ${W} ${H*0.6} V${H} H0Z" fill="url(#se${kind})"/><path d="M${W*0.55} ${H*0.62} q${W*0.08} -${H*0.22} ${W*0.18} -${H*0.08} l${W*0.06} ${H*0.08}Z" fill="#6d6a5e"/><rect x="${W*0.78}" y="${H*0.28}" width="${W*0.035}" height="${H*0.3}" fill="#fff" stroke="#555"/><path d="M${W*0.77} ${H*0.28} h${W*0.055} l-${W*0.027} -${H*0.05}Z" fill="#333"/>${houses(W*0.04,H*0.6,4,W*0.11,r)}`}
+ if(kind==='ridge'){g=`<path d="M0 ${H*0.55} Q${W*0.3} ${H*0.2} ${W*0.55} ${H*0.32} T${W} ${H*0.4} V${H} H0Z" fill="#2f8a5a"/><path d="M0 ${H*0.75} Q${W*0.4} ${H*0.5} ${W} ${H*0.62} V${H} H0Z" fill="#1f6b45"/><path d="M${W*0.05} ${H*0.72} C${W*0.3} ${H*0.5} ${W*0.5} ${H*0.42} ${W*0.95} ${H*0.5}" fill="none" stroke="#c8102e" stroke-width="3" stroke-dasharray="6 5"/><path d="M0 ${H*0.86} H${W} V${H} H0Z" fill="url(#se${kind})"/>`}
+ if(kind==='bay'){g=`<path d="M0 ${H*0.58} H${W} V${H} H0Z" fill="url(#se${kind})"/><path d="M0 ${H*0.58} Q${W*0.12} ${H*0.25} ${W*0.28} ${H*0.58}Z" fill="#2f8a5a"/><path d="M${W*0.72} ${H*0.58} Q${W*0.88} ${H*0.2} ${W} ${H*0.4} V${H*0.58}Z" fill="#2f8a5a"/><ellipse cx="${W*0.5}" cy="${H*0.58}" rx="${W*0.09}" ry="${H*0.07}" fill="#3b7a52"/><path d="M${W*0.1} ${H*0.9} Q${W*0.5} ${H*0.7} ${W*0.9} ${H*0.9}" fill="none" stroke="#f3e6c4" stroke-width="5"/>`}
+ if(kind==='city'){let s='';for(let i=0;i<5;i++){s+=`<path d="M${W*(0.25+i*0.1)} ${H*0.7} C${W*(0.2+i*0.1)} ${H*(0.3+0.06*(i%3))} ${W*(0.4+i*0.08)} ${H*(0.25+0.05*(i%2))} ${W*(0.38+i*0.1)} ${H*0.7}Z" fill="${['#c9d3d9','#aebcc4','#dfe6ea','#9fb0b9','#cfd8dd'][i]}" stroke="#7d8d96"/>`}g=`<path d="M0 ${H*0.72} H${W} V${H} H0Z" fill="url(#se${kind})"/>${s}<path d="M${W*0.05} ${H*0.72} q${W*0.04} -${H*0.18} ${W*0.08} 0" fill="#555"/>`}
+ if(kind==='plane'){g=`<path d="M${W*0.2} ${H*0.6} L${W*0.75} ${H*0.38} L${W*0.82} ${H*0.4} L${W*0.3} ${H*0.66}Z" fill="#fff" stroke="#556"/><path d="M${W*0.48} ${H*0.5} L${W*0.42} ${H*0.3} L${W*0.5} ${H*0.3} L${W*0.6} ${H*0.46}Z" fill="#ff6600"/><path d="M0 ${H*0.85} Q${W*0.5} ${H*0.75} ${W} ${H*0.85} V${H} H0Z" fill="#2f8a5a"/>`}
+ return sky+g}
+function pano(){
+ const s=$('#panosvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const r=rnd(42),sea=H*0.72;let o=`<defs><linearGradient id="psk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${css('--seaf')}"/><stop offset="1" stop-color="${css('--bg')}"/></linearGradient><linearGradient id="pse" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7fa6"/><stop offset="1" stop-color="#0b4f6c"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#psk)"/>`;
+ // far Pyrenees
+ o+=`<path d="M0 ${H*0.5} L${W*0.12} ${H*0.36} L${W*0.2} ${H*0.42} L${W*0.3} ${H*0.3} L${W*0.42} ${H*0.44} L${W*0.55} ${H*0.38} L${W*0.7} ${H*0.46} L${W*0.82} ${H*0.4} L${W} ${H*0.48} V${sea} H0Z" fill="#9fb8c2" opacity=".55"/>`;
+ // Jaizkibel ridge and green hills
+ o+=`<path d="M0 ${H*0.62} Q${W*0.12} ${H*0.56} ${W*0.22} ${H*0.6} L${W*0.3} ${H*0.64} Q${W*0.4} ${H*0.4} ${W*0.5} ${H*0.47} Q${W*0.56} ${H*0.52} ${W*0.62} ${H*0.6} Q${W*0.75} ${H*0.5} ${W*0.86} ${H*0.56} Q${W*0.94} ${H*0.6} ${W} ${H*0.58} V${sea} H0Z" fill="${css('--green')}"/>`;
+ o+=`<rect y="${sea}" width="${W}" height="${H-sea}" fill="url(#pse)"/>`;
+ for(let i=0;i<40;i++){const x=r()*W,y=sea+8+r()*(H-sea-12);o+=`<path d="M${x} ${y} q6 -4 12 0" stroke="#bfe3f2" stroke-width="1.4" fill="none" opacity=".7"/>`}
+ // Biarritz houses + lighthouse (right = east, France)
+ o+=houses(W*0.86,sea,3,Math.max(14,W*0.022),r);
+ o+=`<rect x="${W*0.955}" y="${sea-H*0.2}" width="${W*0.01+3}" height="${H*0.2}" fill="#fff" stroke="#444"/><path d="M${W*0.952} ${sea-H*0.2} h${W*0.016+3} l-${W*0.008+1.5} -${H*0.04}Z" fill="#333"/>`;
+ // Hondarribia walls and tower
+ const hx=W*0.66;o+=`<rect x="${hx}" y="${sea-H*0.08}" width="${W*0.07}" height="${H*0.08}" fill="#c8b48a" stroke="#6b5a3a"/><rect x="${hx+W*0.02}" y="${sea-H*0.2}" width="${W*0.014+4}" height="${H*0.12}" fill="#d8c69c" stroke="#6b5a3a"/><path d="M${hx+W*0.018} ${sea-H*0.2} l${W*0.009+2} -${H*0.05} l${W*0.009+2} ${H*0.05}Z" fill="#6b5a3a"/>`;
+ // San Sebastian bay, island, Urgull
+ const sx=W*0.36;o+=`<path d="M${sx-W*0.05} ${sea} Q${sx+W*0.04} ${sea+H*0.1} ${sx+W*0.13} ${sea}" fill="#f3e6c4"/><ellipse cx="${sx+W*0.04}" cy="${sea+2}" rx="${W*0.025}" ry="${H*0.05}" fill="#2f6b4a"/>${houses(sx-W*0.05,sea-1,4,Math.max(10,W*0.014),r)}`;
+ // Bilbao Guggenheim (left = west)
+ const gx=W*0.06;for(let i=0;i<4;i++){o+=`<path d="M${gx+i*W*0.02} ${sea} C${gx+i*W*0.02-8} ${sea-H*(0.12+0.04*(i%2))} ${gx+i*W*0.02+W*0.04} ${sea-H*0.18} ${gx+i*W*0.02+W*0.035} ${sea}Z" fill="${['#d9e1e5','#b9c7ce','#e8eef1','#a9bac3'][i]}" stroke="#7d8d96"/>`}
+ // route line with stops, east to west
+ const stops=[[W*0.965,'Biarritz','Thu 25'],[W*0.82,'Saint-Jean-de-Luz','Fri 26'],[W*0.69,'Hondarribia','Fri 26'],[W*0.5,'Jaizkibel','Sat 27'],[W*0.39,'San Sebastián','Sat 27'],[W*0.09,'Bilbao','Sun 28–Tue 30']];
+ const ry=sea-H*0.3;const ys=[ry+H*0.05,ry+H*0.1,ry+H*0.02,ry-H*0.12,ry+H*0.04,ry-H*0.04];
+ const d=stops.map((p,i)=>`${i?'L':'M'}${p[0]} ${ys[i]}`).join(' ');
+ o+=`<path id="rt" d="${d}" fill="none" stroke="${css('--red')}" stroke-width="3" stroke-dasharray="${''}"/>`;
+ stops.forEach((p,i)=>{if(W<600&&i===3)return;const y=ys[i],up=i%2===0;o+=`<circle cx="${p[0]}" cy="${y}" r="6" fill="${css('--bg')}" stroke="${css('--red')}" stroke-width="3"/><text x="${p[0]}" y="${up?y-14:y+24}" text-anchor="${i===0?'end':i===stops.length-1?'start':'middle'}">${p[1]}</text><text class="lab" x="${p[0]}" y="${up?y-30:y+40}" text-anchor="${i===0?'end':i===stops.length-1?'start':'middle'}" style="font-weight:400;fill:${css('--mute')}">${p[2]}</text>`});
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)o+=`<circle r="5" fill="${css('--red')}"><animateMotion dur="16s" repeatCount="indefinite"><mpath href="#rt"/></animateMotion></circle>`;
+ s.innerHTML=o}
+
+
+/* ---------- day cards ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#daylist').innerHTML=DAYS.map(d=>{const ps=d.pics.map(k=>PHOTOS[k]);
+ return `<article class="day" id="day-${d.k}"><div class="pic car" data-n="${ps.length}"><div class="track" tabindex="0" aria-label="Photos for ${d.date}">${ps.map((p,i)=>`<figure><img src="${p.src}" alt="${esc(p.alt)}" loading="lazy"><figcaption>${esc(p.cap)}<small>${esc(p.credit)}</small></figcaption></figure>`).join('')}</div>${ps.length>1?`<button type="button" class="cprev" aria-label="Previous photo">‹</button><button type="button" class="cnext" aria-label="Next photo">›</button><span class="cnt">1 / ${ps.length}</span>`:''}</div>
+ <div class="body"><div class="date">${d.date}</div><h3 style="margin:2px 0 8px">${d.title}</h3><div style="margin-bottom:8px">${d.tags.map(t=>`<span class="tag ${t==='walk'||t.includes('mi (')?'walk':''}">${t}</span>`).join('')}</div>${d.body}</div>
+ <div class="side"><h4>Eat</h4><p>${d.eat}</p><h4>Sleep</h4><p>${d.sleep}</p>${d.stage?`<h4>Stage and set</h4><p>${d.stage}</p>`:''}</div></article>`}).join('');
+document.querySelectorAll('.car').forEach(c=>{const t=c.querySelector('.track'),n=+c.dataset.n,cnt=c.querySelector('.cnt');if(n<2)return;
+ const idx=()=>Math.round(t.scrollLeft/t.clientWidth);
+ const go=i=>t.scrollTo({left:((i+n)%n)*t.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ c.querySelector('.cprev').onclick=()=>go(idx()-1);c.querySelector('.cnext').onclick=()=>go(idx()+1);
+ t.addEventListener('click',e=>{if(e.target.tagName==='IMG')go(idx()+1)});
+ t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){go(idx()+1);e.preventDefault()}if(e.key==='ArrowLeft'){go(idx()-1);e.preventDefault()}});
+ t.addEventListener('scroll',()=>{cnt.textContent=`${idx()+1} / ${n}`},{passive:true});});
+
+
+/* ---------- photos ---------- */
+
+const GAL=['biarritz-lighthouse','bidart','guethary','sjdl-port','sjdl','hondarribia-bay','jaizkibel','pilgrim-norte','pasaia-houses','ulia-view','kursaal','constitucion','ss-harbour','concha','pintxos','casco-viejo','plaza-nueva','bilbao','abbadia','pilgrim-galicia'];
+$('#gal').innerHTML=GAL.map(k=>{const p=PHOTOS[k];return `<figure><img src="${p.src}" alt="${esc(p.alt)}" loading="lazy"><figcaption>${esc(p.cap)}<small>${esc(p.credit)}</small></figcaption></figure>`}).join('');
+const gal=$('#gal'),gstep=()=>gal.querySelector('figure').offsetWidth+14;
+$('#g-prev').addEventListener('click',()=>gal.scrollBy({left:-gstep(),behavior:'smooth'}));
+$('#g-next').addEventListener('click',()=>gal.scrollBy({left:gstep(),behavior:'smooth'}));
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){gal.scrollBy({left:gstep()});e.preventDefault()}if(e.key==='ArrowLeft'){gal.scrollBy({left:-gstep()});e.preventDefault()}});
+const fig=(id,k)=>{const p=PHOTOS[k],el=document.getElementById(id);if(el&&p)el.innerHTML=`<img src="${p.src}" alt="${esc(p.alt)}" loading="lazy"><figcaption>${esc(p.cap)}. ${esc(p.credit)}</figcaption>`};
+fig('ph-procession','bilbao-procession');fig('ph-cathedral2','procession');fig('ph-paso','paso');fig('ph-kursaal','kursaal');fig('ph-pilgrim','pasaia');fig('ph-fog','ulia-view');fig('ph-th1','arriaga');fig('ph-th2','arriaga-stage');fig('ph-th3','victoriaeugenia');fig('ph-th4','euskalduna');fig('ph-sjdlch','sjdl-church');
+$('#credits').innerHTML='Photos from Wikimedia Commons and Flickr under the licences shown: '+Object.values(PHOTOS).map(p=>`<a href="${esc(p.link)}">${esc(p.cap)}</a> (${esc(p.credit)})`).join('; ')+'.';
+
+/* ---------- Camino inset ---------- */
+const CN=[['Irun',-1.79,43.34],['San Sebastián',-1.98,43.32],['Bilbao',-2.93,43.26],['Santander',-3.81,43.46],['Llanes',-4.75,43.42],['Gijón',-5.66,43.54],['Avilés',-5.92,43.55],['Luarca',-6.54,43.54],['Ribadeo',-7.04,43.53],['Mondoñedo',-7.36,43.43],['Vilalba',-7.68,43.30],['Sobrado',-8.03,43.04],['Arzúa',-8.16,42.93],['Santiago',-8.54,42.88]];
+function inset(){const s=$('#inset'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const x0=-9.5,x1=-1.2,y0=42.45,y1=43.95,k=Math.cos(43.2*Math.PI/180);
+ const sc=Math.min(W/((x1-x0)*k),H/(y1-y0)),ox=(W-(x1-x0)*k*sc)/2,oy=(H-(y1-y0)*sc)/2;const P=(lo,la)=>[ox+(lo-x0)*k*sc,oy+(y1-la)*sc];
+ const ring=r=>r.map((c,i)=>{const q=P(c[0],c[1]);return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join('')+'Z';
+ const polys=INSET.type==='Polygon'?[INSET.coordinates]:INSET.coordinates;
+ let o=`<rect width="${W}" height="${H}" fill="${css('--seaf')}" rx="8"/><path d="${polys.map(pl=>pl.map(ring).join('')).join('')}" fill="${css('--land')}" stroke="${css('--line')}"/>`;
+ const line=CN.map((c,i)=>{const q=P(c[1],c[2]);return (i?'L':'M')+q[0]+' '+q[1]}).join('');o+=`<path d="${line}" fill="none" stroke="#e0a800" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7"/>`;
+ const ours=[[-1.56,43.48],[-1.79,43.36],[-1.98,43.32],[-2.93,43.26]].map((c,i)=>{const q=P(c[0],c[1]);return (i?'L':'M')+q[0]+' '+q[1]}).join('');o+=`<path d="${ours}" fill="none" stroke="${css('--red')}" stroke-width="5" stroke-linecap="round"/>`;
+ const show=W<480?['Bilbao','Santander','Gijón','Santiago','Irun']:['Irun','Bilbao','Santander','Gijón','Ribadeo','Arzúa','Santiago'];
+ CN.forEach(c=>{if(!show.includes(c[0]))return;const q=P(c[1],c[2]);const end=c[0]==='Irun';o+=`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="${css('--ink')}"/><text x="${q[0]+(end?6:0)}" y="${q[1]+(c[0]==='Santiago'?18:-9)}" text-anchor="${end?'start':'middle'}" style="font-weight:${c[0]==='Santiago'?700:400}">${c[0]}</text>`});
+ const b=P(-1.56,43.48);o+=`<text x="${Math.min(b[0],W-8)}" y="${b[1]-10}" text-anchor="end">Biarritz</text><text x="${P(-5.2,42.75)[0]}" y="${P(-5.2,42.75)[1]}" text-anchor="middle" style="fill:${css('--mute')}">about 820 km, 5 weeks on foot</text>`;
+ s.innerHTML=o}
+const insetRO=new ResizeObserver(inset);insetRO.observe($('#inset'));redraws.push(inset);
+
+/* ---------- profiles ---------- */
+function profile(svg,parts){
+ const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const m={l:44,r:12,t:26,b:30};
+ let off=0;const segs=parts.map((p,i)=>{const s={pts:p.profile.map(q=>[q[0]+off,q[1]]),stops:p.stops.map(st=>({...st,x:st.km+off}))};off+=p.profile[p.profile.length-1][0]+(i<parts.length-1?0.4:0);return s});
+ const X=off,Y=Math.max(...segs.flatMap(s=>s.pts.map(q=>q[1])))*1.15;
+ const x=v=>m.l+(W-m.l-m.r)*v/X,y=v=>H-m.b-(H-m.t-m.b)*v/Y;
+ let o='';const step=Y>400?200:Y>150?50:25;for(let v=0;v<=Y;v+=step){o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${y(v)+5}" text-anchor="end" style="fill:${css('--mute')}">${v}</text>`}
+ const mstep=W<520?4:2;for(let v=0;v<=X*0.621371;v+=mstep){o+=`<text x="${x(v/0.621371)}" y="${H-8}" text-anchor="middle" style="fill:${css('--mute')}">${v} mi</text>`}
+ segs.forEach(s=>{const d=s.pts.map((q,i)=>`${i?'L':'M'}${x(q[0]).toFixed(1)} ${y(q[1]).toFixed(1)}`).join(' ');o+=`<path d="${d} L${x(s.pts[s.pts.length-1][0])} ${y(0)} L${x(s.pts[0][0])} ${y(0)}Z" fill="${css('--red')}" opacity=".18"/><path d="${d}" fill="none" stroke="${css('--red')}" stroke-width="2.5"/>`});
+ const labs=segs.flatMap(s=>s.stops.filter(st=>st.show));let lastx=-99;
+ let kk=0;labs.forEach((st,i)=>{const px=x(st.x),seg=segs.find(s=>s.stops.includes(st));const e=seg.pts.reduce((a,q)=>Math.abs(q[0]-st.x)<Math.abs(a[0]-st.x)?q:a)[1];const py=y(e);
+  if(px-lastx<(W<520?40:50))return;lastx=px;const dy=(kk++%2)?28:10;o+=`<circle cx="${px}" cy="${py}" r="4" fill="${css('--sea')}"/><line x1="${px}" x2="${px}" y1="${py-4}" y2="${py-dy+4}" stroke="${css('--mute')}"/><text x="${px}" y="${py-dy}" text-anchor="${px>W-80?'end':px<80?'start':'middle'}">${st.show}</text>`});
+ o+=`<text x="${m.l}" y="14" style="fill:${css('--mute')}">metres</text>`;svg.innerHTML=o};
+ const ro=new ResizeObserver(draw);ro.observe(svg);redraws.push(draw)}
+const lab=(w,names)=>({...w,stops:w.stops.map(s=>({...s,show:names[s.name]||''}))});
+profile($('#pf1'),[lab(W.fri,{'Bidart':'Bidart','Guéthary port':'Guéthary','Saint-Jean-de-Luz station':'St-Jean-de-Luz'})]);
+profile($('#pf2'),[lab(W.sat1,{'Guadalupe sanctuary':'Guadalupe','Jaizkibel summit':'Jaizkibel','Pasai Donibane':'Pasai Donibane'}),lab(W.sat2,{'Monte Ulía':'Ulia','San Sebastián (Pensión Garibai)':'San Sebastián'})]);
+
+/* ---------- map ---------- */
+if(window.L){
+ const map=L.map('map',{zoomSnap:0.25,maxZoom:14,minZoom:7,attributionControl:true,scrollWheelZoom:false});
+ map.attributionControl.setPrefix('').addAttribution('© Natural Earth, © OpenStreetMap contributors');
+ map.createPane('land').style.zIndex=350;map.createPane('relief').style.zIndex=380;map.getPane('relief').style.pointerEvents='none';
+ L.geoJSON(LAND.land,{pane:'land',renderer:L.svg({pane:'land'}),style:{color:css('--line'),weight:1,fillColor:css('--land'),fillOpacity:1},interactive:false}).addTo(map);
+ L.imageOverlay('img/hillshade.png',HS.bounds,{pane:'relief',interactive:false,opacity:.5}).addTo(map);
+ L.geoJSON(LAND.border,{style:{color:css('--mute'),weight:1.2,dashArray:'2 4'},interactive:false}).addTo(map);
+ const cam=L.layerGroup().addTo(map);L.polyline(CAMINO,{color:'#e0a800',weight:4,dashArray:'1 7',lineCap:'round',opacity:.95}).bindTooltip('Way of St James: Voie de la Côte (France), Camino del Norte (Spain)').addTo(cam);
+ const labels=L.layerGroup().addTo(map);TOWNS.forEach(t=>L.marker([t[1],t[2]],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="tl ${t[3]}">${t[0]}</span>`,iconSize:[0,0],iconAnchor:[-6,8]})}).addTo(labels));
+ const groups={thu:L.layerGroup(),fri:L.layerGroup(),sat:L.layerGroup(),sun:L.layerGroup(),mon:L.layerGroup(),tue:L.layerGroup()};
+ const col={train:css('--sea'),boat:css('--green'),coach:css('--mute')};
+ TRANSFERS.forEach(t=>L.polyline(t.pts,{color:col[t.kind],weight:3,dashArray:'6 6'}).bindTooltip(t.label).addTo(groups[t.day]));
+ [['fri',W.fri],['sat',W.sat1],['sat',W.sat2]].forEach(([d,w])=>w.stops.forEach(st=>L.circleMarker([st.lat,st.lon],{radius:3,color:css('--red'),fillColor:css('--bg'),fillOpacity:1,weight:2}).bindTooltip(st.name).addTo(groups[d])));
+ [['fri',W.fri],['sat',W.sat1],['sat',W.sat2]].forEach(([d,w])=>L.polyline(w.line,{color:css('--red'),weight:4}).bindTooltip(`Walk: ${w.stops[0].name} → ${w.stops[w.stops.length-1].name}, ${mi(w.km)} mi (${w.km} km)`).addTo(groups[d]));
+ BASES.forEach(b=>L.circleMarker([b.lat,b.lon],{radius:7+5*b.n,color:css('--sea'),weight:3,fillColor:css('--bg'),fillOpacity:.95}).bindPopup(`<b>${b.name}</b><br>${b.hotel}, ${b.n} night${b.n>1?'s':''}<br>${b.note}`).addTo(groups[b.day]));
+ groups.mon.addLayer(L.circleMarker([BASES[3].lat,BASES[3].lon],{radius:4,opacity:0,fillOpacity:0}));
+ EVENTS.forEach(e=>L.marker([e.lat,e.lon],{icon:L.divIcon({className:'',html:`<div style="width:16px;height:16px;transform:rotate(45deg);background:${css('--red')};border:2px solid ${css('--bg')}"></div>`,iconSize:[16,16]})}).bindPopup(`<b>${e.t}</b><br>${e.d}`).addTo(groups[e.day]));
+ THEATRES.forEach(t=>L.marker([t.lat,t.lon],{icon:L.divIcon({className:'',html:`<div style="width:13px;height:13px;border-radius:3px;background:${css('--green')};border:2px solid ${css('--bg')}"></div>`,iconSize:[13,13]})}).bindPopup(`<b>${t.name}</b> (${t.open})<br>${t.what}`).addTo(groups[t.day]));
+ L.polyline([[43.3955,-1.6880],[43.3925,-1.7010],[43.3880,-1.7150],[43.3830,-1.7330],[43.3780,-1.7480]],{color:css('--red'),weight:3,dashArray:'2 6',opacity:.8}).addTo(groups.fri);
+ L.marker([43.3890,-1.7140],{icon:L.divIcon({className:'',html:`<div class="closed">✕</div>`,iconSize:[22,22]})}).bindTooltip('Coast path closed',{permanent:true,direction:'top',offset:[0,-10],className:'closedtip'}).bindPopup('<b>Coast path closed, Socoa to Hendaye</b><br>Shut since April 2025 after landslides weakened the cliffs; no reopening date. We take the train from Saint-Jean-de-Luz to Hendaye (12 min). If it reopens before March 2027, keen walkers could walk on to Hendaye: about 8 mi (13 km) more.').addTo(groups.fri);
+ AIR.forEach((a,i)=>L.marker([a.lat,a.lon],{icon:L.divIcon({className:'',html:`<div style="font:700 18px Barlow;color:${css('--ink')}">✈</div>`,iconSize:[18,18]})}).bindPopup(`<b>${a.t}</b><br>${a.d}`).addTo(groups[i?'tue':'thu']));
+ Object.values(groups).forEach(g=>g.addTo(map));
+ const coast=[[43.22,-2.98],[43.52,-1.52]];
+ const views={all:{label:'Whole trip',b:coast,on:Object.keys(groups)},thu:{label:'Thu 25',b:[[43.4,-1.7],[44.9,-0.6]],on:['thu']},fri:{label:'Fri 26',b:[[43.34,-1.82],[43.5,-1.53]],on:['fri']},sat:{label:'Sat 27',b:[[43.3,-2.0],[43.39,-1.78]],on:['sat']},sun:{label:'Sun 28–Tue 30',b:[[43.22,-2.99],[43.34,-1.95]],on:['sun','mon','tue']},cam:{label:'Way of St James',b:[[43.24,-2.95],[43.5,-1.47]],on:Object.keys(groups)}};
+ const chips=$('#chips');chips.innerHTML=Object.entries(views).map(([k,v])=>`<button type="button" id="v-${k}" data-v="${k}" aria-pressed="${k==='all'}">${v.label}</button>`).join('');
+ const show=k=>{const v=views[k];k==='cam'||k==='all'?map.addLayer(cam):map.removeLayer(cam);Object.entries(groups).forEach(([g,l])=>v.on.includes(g)?map.addLayer(l):map.removeLayer(l));map.fitBounds(v.b,{padding:[16,16],animate:false});zcls();chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k))};
+ chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+ const zcls=()=>{const z=map.getZoom(),c=map.getContainer().classList;c.toggle('z-lo',z<10.5);c.toggle('z-vlo',z<9)};map.on('zoomend viewreset',zcls);
+ map.fitBounds(coast,{padding:[16,16]});zcls();
+ const mapRO=new ResizeObserver(()=>map.invalidateSize());mapRO.observe($('#map'));
+}else{$('#map').innerHTML='<p style="padding:20px">The map could not load. The route: Biarritz → Saint-Jean-de-Luz (walk) → Hondarribia → San Sebastián (walk) → Bilbao.</p>'}
+}
+
+const KIT=[
+['Wear on the plane',['Walking shoes or light boots, broken in, with a grippy sole','Walking trousers (quick-dry, not jeans)','Base layer top','Fleece or light midlayer','Waterproof jacket with hood']],
+['In the pack: walking',['2 quick-dry or merino T-shirts','Long-sleeve base layer','Light insulated or windproof layer for evenings','Waterproof over-trousers (about £15)','3 pairs walking socks, merino if possible','3–4 underwear','Warm hat or buff, light gloves for the ridge','Cap and sunglasses','Pack liner: a dry bag or heavy bin bag']],
+['Saturday extras',['1.5–2 L water each (fill up at Guadalupe)','Snacks for 3–4 hours with no cafés','Walking poles, bought in France','Head torch, in case of a late finish']],
+['Small kit',['Phone with offline map and the route downloaded','Power bank (cabin bag), charger, EU plug adaptor','Blister plasters, tape, painkillers, antiseptic wipes','Your own medicines','Sun cream in 100 ml tubes, lip balm','About €10 in coins for the boats','Pilgrim credencial for stamps']],
+['Evenings in town',['Light town shoes','Smart trousers, dress or skirt','1–2 smart shirts or tops','Scarf or light jumper']],
+['Wash, sleep, documents',['T-shirt to sleep in','Travel wash for sink laundry','Passport; check EU entry rules (EES, ETIAS) in February','GHIC card and travel insurance','Boarding passes on phone','Bank card with no foreign fees']],
+['Leave at home',['Mountain boots: too heavy, not needed','Knives and multi-tools','Poles in the cabin bag from Edinburgh','Jeans and cotton: slow to dry']]];
+{const el=document.getElementById('kitlist');let st={};try{st=JSON.parse(localStorage.getItem('basque-kit')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('basque-kit',JSON.stringify(st))}catch(e){}};
+el.innerHTML=KIT.map((g,gi)=>`<div class="panel"><h3>${g[0]}<span class="n" id="kn${gi}"></span></h3><ul>${g[1].map((t,ti)=>{const id=`k${gi}-${ti}`;return `<li><label><input type="checkbox" id="${id}"${gi<6&&st[id]?' checked':''}><span>${t}</span></label></li>`}).join('')}</ul></div>`).join('');
+const cnt=()=>KIT.forEach((g,gi)=>{if(gi>5)return;const n=g[1].filter((_,ti)=>st[`k${gi}-${ti}`]).length;document.getElementById('kn'+gi).textContent=`${n}/${g[1].length}`});
+KIT[6][1].forEach((_,ti)=>{const c=document.getElementById(`k6-${ti}`);c.parentElement.parentElement.innerHTML=`<span>✕ ${KIT[6][1][ti]}</span>`});
+el.addEventListener('change',e=>{if(e.target.type!=='checkbox')return;st[e.target.id]=e.target.checked;save();cnt()});cnt();}
+</script>
+</body>
+</html>

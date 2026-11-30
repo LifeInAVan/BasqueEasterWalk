@@ -1,0 +1,247 @@
+{
+ "biarritz": {
+  "src": "img/biarritz.jpg",
+  "alt": "Biarritz: the Rocher de la Vierge and the Grande Plage",
+  "cap": "Biarritz: the Rocher de la Vierge and the Grande Plage",
+  "credit": "Rubendene, CC BY-SA 3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Biarritz_01.jpg"
+ },
+ "biarritz-lighthouse": {
+  "src": "img/biarritz-lighthouse.jpg",
+  "alt": "Biarritz from the lighthouse, looking down the coast",
+  "cap": "Biarritz from the lighthouse, looking down the coast",
+  "credit": "Jörg Braukmann, CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Biarritz_(View_from_the_Lighthouse).jpg"
+ },
+ "sjdl": {
+  "src": "img/sjdl.jpg",
+  "alt": "Saint-Jean-de-Luz seafront promenade, the end of Friday's walk",
+  "cap": "Saint-Jean-de-Luz seafront promenade, the end of Friday's walk",
+  "credit": "unknown author, CC BY-SA 3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:France-Saint-Jean-de-Luz-2005-08-05.jpg"
+ },
+ "guethary": {
+  "src": "img/guethary.jpg",
+  "alt": "Guéthary town hall and pelota fronton, Friday lunch stop",
+  "cap": "Guéthary town hall and pelota fronton, Friday lunch stop",
+  "credit": "Havang(nl), CC0",
+  "link": "https://commons.wikimedia.org/wiki/File:Gu%C3%A9thary_(Pyr-Atl.,_Fr)_Mairie_%2B_Fronton.JPG"
+ },
+ "hondarribia-bay": {
+  "src": "img/hondarribia-bay.jpg",
+  "alt": "Hondarribia across the Bidasoa from Hendaye: the view from the boat",
+  "cap": "Hondarribia across the Bidasoa from Hendaye: the view from the boat",
+  "credit": "JLPC, CC BY-SA 3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Fontarrabie_depuis_Hendaye_2012.jpg"
+ },
+ "jaizkibel": {
+  "src": "img/jaizkibel.jpg",
+  "alt": "From Jaizkibel back over Hondarribia and Hendaye to France",
+  "cap": "From Jaizkibel back over Hondarribia and Hendaye to France",
+  "credit": "https://www.flickr.com/photos/mikelo/, CC BY-SA 2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Hendaia_jaizkibeldik.jpg"
+ },
+ "pasaia": {
+  "src": "img/pasaia.jpg",
+  "alt": "Pasai Donibane on Pasaia harbour, Saturday lunch",
+  "cap": "Pasai Donibane on Pasaia harbour, Saturday lunch",
+  "credit": "FreeCat, CC BY 3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Pasai_Donibane,_Euskal_Herria.jpg"
+ },
+ "pasaia-houses": {
+  "src": "img/pasaia-houses.jpg",
+  "alt": "Pasai Donibane's balconied houses on its one street",
+  "cap": "Pasai Donibane's balconied houses on its one street",
+  "credit": "Samu from Alpedrete, Spain, CC BY 2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Pasajes_de_San_Juan_001.jpg"
+ },
+ "kursaal": {
+  "src": "img/kursaal.jpg",
+  "alt": "The Kursaal lit at night, where Saturday's walk ends",
+  "cap": "The Kursaal lit at night, where Saturday's walk ends",
+  "credit": "JesusAbizanda, CC BY 2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:San_Sebastian_Kursaal_noche.jpg"
+ },
+ "concha": {
+  "src": "img/concha.jpg",
+  "alt": "La Concha beach and Monte Urgull, San Sebastián",
+  "cap": "La Concha beach and Monte Urgull, San Sebastián",
+  "credit": "Nicola at German Wikipedia, Public domain",
+  "link": "https://commons.wikimedia.org/wiki/File:08.06.05_SanSebastian2.JPG"
+ },
+ "pintxos": {
+  "src": "img/pintxos.jpg",
+  "alt": "Pintxos on a bar counter",
+  "cap": "Pintxos on a bar counter",
+  "credit": "Telle, CC BY-SA 3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Pinchos_bermeo_2.JPG"
+ },
+ "procession": {
+  "src": "img/procession.jpg",
+  "alt": "A Holy Week procession by torchlight (elsewhere in Spain)",
+  "cap": "A Holy Week procession by torchlight (elsewhere in Spain)",
+  "credit": "Antramir, CC BY-SA 3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Cristo_Buena_Muerte_2012_508.jpg"
+ },
+ "paso": {
+  "src": "img/paso.jpg",
+  "alt": "A processional float (paso) in León: carved figures staged as a scene",
+  "cap": "A processional float (paso) in León: carved figures staged as a scene",
+  "credit": "Rodelar, CC BY-SA 3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:La_Exaltaci%C3%B3n_de_la_Cruz.jpg"
+ },
+ "cathedral": {
+  "src": "img/cathedral.jpg",
+  "alt": "Catedral de Santiago, Bilbao: start of the Easter Sunday procession",
+  "cap": "Catedral de Santiago, Bilbao: start of the Easter Sunday procession",
+  "credit": "Wayne77, CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Bilbao-07.jpg"
+ },
+ "bilbao": {
+  "src": "img/bilbao.jpg",
+  "alt": "Bilbao from above: the Guggenheim and the riverside",
+  "cap": "Bilbao from above: the Guggenheim and the riverside",
+  "credit": "Xabier, CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Abandoibarra3.jpg"
+ },
+ "guggenheim": {
+  "src": "img/guggenheim.jpg",
+  "alt": "The Guggenheim and La Salve bridge on the Nervión",
+  "cap": "The Guggenheim and La Salve bridge on the Nervión",
+  "credit": "PA, CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:BilGug.jpg"
+ },
+ "abbadia": {
+  "src": "img/abbadia.jpg",
+  "alt": "Château d'Abbadia, Hendaye",
+  "cap": "Château d'Abbadia, Hendaye",
+  "credit": "A1AA1A, CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Abbadia_-_Nord.jpg"
+ },
+ "hondarribia": {
+  "src": "img/hondarribia.jpg",
+  "alt": "Painted houses and balconies in Hondarribia old town",
+  "cap": "Hondarribia old town, where the Good Friday procession passes",
+  "credit": "Tranquiligold, CC BY-NC-SA 2.0",
+  "link": "https://www.flickr.com/photos/9766401@N03/52702362147"
+ },
+ "arriaga": {
+  "src": "img/arriaga.jpg",
+  "alt": "Teatro Arriaga on the river, Bilbao (1890)",
+  "cap": "Teatro Arriaga on the river, Bilbao (1890)",
+  "credit": "alcebal2002, CC BY-SA 2.0",
+  "link": "https://www.flickr.com/photos/16161296@N00/1072620941"
+ },
+ "arriaga-stage": {
+  "src": "img/arriaga-stage.jpg",
+  "alt": "The Arriaga stage set for a musical, 2009",
+  "cap": "The Arriaga stage set for a musical, 2009",
+  "credit": "YOGURINHA BOROVA, CC BY-NC-SA 2.0",
+  "link": "https://www.flickr.com/photos/8967379@N08/3991634830"
+ },
+ "victoriaeugenia": {
+  "src": "img/victoriaeugenia.jpg",
+  "alt": "Teatro Victoria Eugenia, San Sebastián (1912)",
+  "cap": "Teatro Victoria Eugenia, San Sebastián (1912)",
+  "credit": "Joanbrebo, CC BY-NC 2.0",
+  "link": "https://www.flickr.com/photos/79805131@N08/49407189998"
+ },
+ "euskalduna": {
+  "src": "img/euskalduna.jpg",
+  "alt": "Euskalduna opera house and concert hall at night, Bilbao",
+  "cap": "Euskalduna opera house and concert hall at night, Bilbao",
+  "credit": "Colt International Limited, CC BY-NC-ND 2.0",
+  "link": "https://www.flickr.com/photos/54963750@N07/12903195774"
+ },
+ "bilbao-procession": {
+  "src": "img/bilbao-procession.jpg",
+  "alt": "A Holy Week float carried through Bilbao",
+  "cap": "A Holy Week float carried through Bilbao",
+  "credit": "Stoper, CC BY-NC-ND 2.0",
+  "link": "https://www.flickr.com/photos/11525798@N00/349336617"
+ },
+ "pilgrim-galicia": {
+  "src": "img/pilgrim-galicia.jpg",
+  "alt": "A pilgrim with staff and shell in Galicia, near the end of the Camino",
+  "cap": "A pilgrim with staff and shell in Galicia, near the end of the Camino",
+  "credit": "FreeCat, CC BY 2.0",
+  "link": "https://www.flickr.com/photos/17364971@N00/65904487"
+ },
+ "pilgrims-fog": {
+  "src": "img/pilgrims-fog.jpg",
+  "alt": "Pilgrims setting out in morning mist on the Camino",
+  "cap": "Pilgrims setting out in morning mist on the Camino",
+  "credit": "FreeCat, CC BY 2.0",
+  "link": "https://www.flickr.com/photos/17364971@N00/3815667944"
+ },
+ "pilgrim-norte": {
+  "src": "img/pilgrim-norte.jpg",
+  "alt": "A pilgrim on the Camino del Norte",
+  "cap": "A pilgrim on the Camino del Norte",
+  "credit": "FreeCat, CC BY 2.0",
+  "link": "https://www.flickr.com/photos/17364971@N00/3991010566"
+ },
+ "ulia-view": {
+  "src": "img/ulia-view.jpg",
+  "alt": "San Sebastián from Ulia: the last view of Saturday's walk",
+  "cap": "San Sebastián from Ulia: the last view of Saturday's walk",
+  "credit": "Dorron, CC BY-SA 2.0",
+  "link": "https://www.flickr.com/photos/65976699@N00/8086044629"
+ },
+ "bidart": {
+  "src": "img/bidart.jpg",
+  "alt": "The cliffs at Bidart on the coast path",
+  "cap": "The cliffs at Bidart on the coast path",
+  "credit": "Philippe Basset, CC BY-NC-ND 2.0",
+  "link": "https://www.flickr.com/photos/32660257@N08/26892490132"
+ },
+ "casco-viejo": {
+  "src": "img/casco-viejo.jpg",
+  "alt": "Bilbao old town (Casco Viejo) streets",
+  "cap": "Bilbao old town (Casco Viejo) streets",
+  "credit": "dbaron, CC BY-SA 2.0",
+  "link": "https://www.flickr.com/photos/14869313@N00/5736574152"
+ },
+ "plaza-nueva": {
+  "src": "img/plaza-nueva.jpg",
+  "alt": "Plaza Nueva, Bilbao: pintxos under the arcades",
+  "cap": "Plaza Nueva, Bilbao: pintxos under the arcades",
+  "credit": "Tips For Travellers, CC BY 2.0",
+  "link": "https://www.flickr.com/photos/8327374@N02/30468962870"
+ },
+ "constitucion": {
+  "src": "img/constitucion.jpg",
+  "alt": "Plaza de la Constitución in San Sebastián's old town",
+  "cap": "Plaza de la Constitución in San Sebastián's old town",
+  "credit": "Joanbrebo, CC BY-NC 2.0",
+  "link": "https://www.flickr.com/photos/79805131@N08/48124897372"
+ },
+ "ss-harbour": {
+  "src": "img/ss-harbour.jpg",
+  "alt": "San Sebastián's old harbour under Monte Urgull",
+  "cap": "San Sebastián's old harbour under Monte Urgull",
+  "credit": "Joanbrebo, CC BY-NC 2.0",
+  "link": "https://www.flickr.com/photos/79805131@N08/32084007187"
+ },
+ "sjdl-port": {
+  "src": "img/sjdl-port.jpg",
+  "alt": "Saint-Jean-de-Luz fishing port and the church tower",
+  "cap": "Saint-Jean-de-Luz fishing port and the church tower",
+  "credit": "Terre et Côte Basques, CC BY-NC-ND 2.0",
+  "link": "https://www.flickr.com/photos/64289077@N06/5859905046"
+ },
+ "sjdl-church": {
+  "src": "img/sjdl-church.jpg",
+  "alt": "Saint-Jean-Baptiste, Saint-Jean-de-Luz: tiers of carved wooden galleries; Louis XIV married here in 1660",
+  "cap": "Saint-Jean-Baptiste, Saint-Jean-de-Luz: tiers of carved wooden galleries; Louis XIV married here in 1660",
+  "credit": "Pierre Metivier, CC BY-NC 2.0",
+  "link": "https://www.flickr.com/photos/44921934@N00/245501247"
+ },
+ "airport": {
+  "src": "img/airport.jpg",
+  "alt": "Bilbao airport terminal, a white swept roof designed by Santiago Calatrava",
+  "cap": "Bilbao airport: Santiago Calatrava's terminal, opened 2000",
+  "credit": "Basotxerri, CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Aeropuerto_Bilbao_Loiu_01.jpg"
+ }
+}
